@@ -1,8 +1,6 @@
 # Distributed Interaction: Shared Garden
 
-**Team:** Giorgi (Samu) Samushia and Hao Chen (Alex) Xiong for Part C. Parts A and B are mine alone.
-
-**Members:** Giorgi (Samu) Samushia (gs799, umasshia), Hao Chen Xiong (Ne8ula)
+**Team:** Giorgi (Samu) Samushia (gs799, umasshia) and Hao Chen (Alex) Xiong (Ne8ula) for Part C. Parts A and B are mine alone.
 
 **Project name:** Shared Garden (Alex's design, [their Lab 6 write-up](https://github.com/Ne8ula/Interactive-Lab-Hub/tree/Fall2026/Lab%206))
 
