@@ -150,4 +150,12 @@ What they would change: simplify the display to just the plant and the hint, sin
 
 ### 5. Reflection
 
-TODO (Samu, in my own words): what worked well; challenges with distributed interaction; how the sensor events worked; what I would improve; where the computation happened and why there.
+**What worked well.** Alex's station code ran on my Pi 5 with one pin change, and after that the game didn't care which Pi was which. The testers withered once and bloomed on their second try with nobody explaining the rules.
+
+**Challenges with distributed interaction.** Everything has to agree on what a message means, and the three stations each send a different kind of number. The part I ran into was people. The test had to happen in a crunch, at the maker lab, without me, so the Pi had to work for Alex with nobody who set it up in the room. Deciding what his account could do took longer than I expected: enough to run the station and stop the boot screen, and nothing else.
+
+**How the sensor events worked.** The encoder on my Pi turns clicks into tilt, 10 per click, and the station publishes on change plus once a second. The laptop decides when tilt counts as pouring, so the Pi stays dumb and the rule lives in one place. `garden/state` coming back to the PiTFT is what let the screen show whose turn it was.
+
+**What I would improve.** Make the stations look like what they are, a can on the encoder. Get a working color sensor for Part B. Test the station on my Pi and do the handoff a day earlier instead of the night before.
+
+**Where the computation happened and why.** On Alex's laptop, because it's the only place that sees all three inputs. The Pis just report sensors, so a phone could stand in for one and my station could change without touching the rules. The cost is that if the laptop or the broker goes down, the garden stops. It still felt instant to the testers.
