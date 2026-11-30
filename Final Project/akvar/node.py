@@ -1,10 +1,18 @@
 """Akvar node: one box. Runs the same on the Pi and on a laptop.
 
-    python node.py --name a                  # Pi: hold the top PiTFT button (GPIO 23)
-    python node.py --name b --button key     # laptop: Enter starts, Enter stops
+    python node.py --name a                  # Pi: PiTFT buttons
+    python node.py --name b --button key     # laptop: keyboard
 
-Hold the button, talk, let go: the clip plays on the other box. Each node
-publishes to IDD/akvar/<name>/clip and plays every other node's clips.
+Hold the top button, talk, let go: the clip goes to the other box. It plays
+there right away if that person is at their box. If not, it waits and plays
+when they come back.
+
+Presence is a stand-in for now: the bottom PiTFT button (or typing h on a
+laptop) says "I'm here" or "I left". A sensor replaces it later, in one
+place. Talking also counts as being here.
+
+The window rule: a box shows whether the other person is there only while
+you are at yours.
 
 A clip is raw sound, 16 kHz, 16-bit, mono, at most MAX_SECONDS long. Both
 ends use that one format, so nothing in the message has to be parsed.
@@ -14,6 +22,7 @@ The class broker is shared: anyone on it can hear these clips.
 """
 import argparse
 import os
+import queue
 import subprocess
 import sys
 import tempfile
@@ -28,6 +37,7 @@ MAX_SECONDS = 10
 BYTES_PER_SECOND = RATE * 2          # 16-bit mono
 MAX_BYTES = MAX_SECONDS * BYTES_PER_SECOND
 MIN_BYTES = BYTES_PER_SECOND // 5    # under 0.2 s is a slip of the finger
+MAX_HELD = 5                         # clips kept for someone who is away
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
 
 
@@ -54,17 +64,82 @@ class Recorder:
         return data[:len(data) - len(data) % 2]  # whole samples only
 
 
-def play(data, device, lock):
-    with lock:  # one clip at a time
-        subprocess.run(["aplay", *FORMAT, "-D", device, "-"], input=data)
+class Box:
+    """The rule, with no audio or network in it: play now, or hold.
+
+    A box decides from its own presence only. What the broker says about the
+    other box changes what we show, never whether we play.
+    """
+
+    def __init__(self, play, announce, say=print):
+        self.play = play            # play(clip)
+        self.announce = announce    # announce(here) to the other box
+        self.say = say
+        self.here = False
+        self.other_here = {}
+        self.held = []
+        self.lock = threading.Lock()
+
+    def set_here(self, here):
+        with self.lock:
+            if here == self.here:
+                return
+            self.here = here
+            waiting, self.held = (self.held, []) if here else ([], self.held)
+            others = dict(self.other_here)
+        self.announce(here)
+        if not here:
+            self.say("you left")
+            return
+        self.say("you are here")
+        for who, there in others.items():
+            self.say(f"{who} is {'there' if there else 'away'}")
+        for clip in waiting:
+            self.say(f"playing a held clip, {len(clip) / BYTES_PER_SECOND:.1f} s")
+            self.play(clip)
+
+    def on_clip(self, who, clip):
+        with self.lock:
+            live = self.here
+            if not live:
+                self.held.append(clip)
+                del self.held[:-MAX_HELD]
+                count = len(self.held)
+        if live:
+            self.say(f"clip from {who}: {len(clip) / BYTES_PER_SECOND:.1f} s, playing")
+            self.play(clip)
+        else:
+            self.say(f"clip from {who} held, {count} waiting")
+
+    def on_here(self, who, there):
+        with self.lock:
+            changed = self.other_here.get(who) != there
+            self.other_here[who] = there
+            show = self.here and changed
+        if show:
+            self.say(f"{who} is {'there' if there else 'away'}")
+
+    def other_is_there(self):
+        with self.lock:
+            return any(self.other_here.values())
 
 
-def pi_button():
+def player(clips, device):
+    """One thread plays clips in order, off the MQTT network thread."""
+    while True:
+        subprocess.run(["aplay", *FORMAT, "-D", device, "-"], input=clips.get())
+
+
+def pi_buttons():
     import board
     import digitalio
-    button = digitalio.DigitalInOut(board.D23)
-    button.switch_to_input(pull=digitalio.Pull.UP)
-    return lambda: not button.value  # pulled up: pressed reads LOW
+    buttons = []
+    for pin in (board.D23, board.D24):  # top: talk, bottom: here or away
+        button = digitalio.DigitalInOut(pin)
+        button.switch_to_input(pull=digitalio.Pull.UP)
+        buttons.append(button)
+    talk, here = buttons
+    return (lambda: not talk.value), (lambda: not here.value)  # pulled up: pressed reads LOW
 
 
 def main():
@@ -83,28 +158,40 @@ def main():
     if not password:
         sys.exit("Set MQTT_PASSWORD first (the class broker's password).")
 
-    my_topic = f"{ROOT}/{args.name}/clip"
-    speaker_lock = threading.Lock()
+    clip_topic = f"{ROOT}/{args.name}/clip"
+    here_topic = f"{ROOT}/{args.name}/here"
+
+    clips = queue.Queue()
+    threading.Thread(target=player, args=(clips, args.speaker), daemon=True).start()
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"akvar-{args.name}")
     client.username_pw_set(args.username, password)
     client.reconnect_delay_set(min_delay=1, max_delay=10)
+    # If this box dies, the broker tells the other one we are away.
+    client.will_set(here_topic, "0", qos=1, retain=True)
+
+    box = Box(play=clips.put,
+              announce=lambda here: client.publish(here_topic, "1" if here else "0", qos=1, retain=True))
 
     def on_connect(client, userdata, flags, reason_code, properties):
         print(f"MQTT: {reason_code}", flush=True)
-        client.subscribe(f"{ROOT}/+/clip", qos=1)
+        client.subscribe([(f"{ROOT}/+/clip", 1), (f"{ROOT}/+/here", 1)])
+        client.publish(here_topic, "1" if box.here else "0", qos=1, retain=True)
 
     def on_message(client, userdata, message):
-        if message.topic == my_topic:
-            return  # our own clip echoed back by the broker
+        _, _, who, kind = (message.topic.split("/") + ["", ""])[:4]
+        who = repr(who[:16])
+        if message.topic in (clip_topic, here_topic):
+            return  # our own messages echoed back by the broker
         data = message.payload
-        who = message.topic.split("/")[2][:16]
-        if not MIN_BYTES <= len(data) <= MAX_BYTES or len(data) % 2:
-            print(f"dropped a {len(data)} byte message from {who!r}", flush=True)
-            return
-        print(f"clip from {who!r}: {len(data) / BYTES_PER_SECOND:.1f} s, playing", flush=True)
-        # Off the network thread, so a long clip cannot stall the MQTT keepalive.
-        threading.Thread(target=play, args=(data, args.speaker, speaker_lock), daemon=True).start()
+        if kind == "here":
+            if data in (b"0", b"1"):
+                box.on_here(who, data == b"1")
+        elif kind == "clip":
+            if MIN_BYTES <= len(data) <= MAX_BYTES and len(data) % 2 == 0:
+                box.on_clip(who, data)
+            else:
+                print(f"dropped a {len(data)} byte message from {who}", flush=True)
 
     client.on_connect = on_connect
     client.on_message = on_message
@@ -113,31 +200,40 @@ def main():
 
     recorder = Recorder(args.mic)
 
+    def start_talking():
+        box.set_here(True)  # talking counts as being here
+        recorder.start()
+
     def send():
         data = recorder.stop()
         if len(data) < MIN_BYTES:
             print("too short, not sent", flush=True)
             return
-        client.publish(my_topic, data, qos=1)
-        print(f"clip sent: {len(data) / BYTES_PER_SECOND:.1f} s", flush=True)
+        client.publish(clip_topic, data, qos=1)
+        where = "live" if box.other_is_there() else "they are away, it waits for them"
+        print(f"clip sent: {len(data) / BYTES_PER_SECOND:.1f} s, {where}", flush=True)
 
     if args.button == "pi":
-        pressed = pi_button()
-        print("Hold the top PiTFT button and talk.", flush=True)
-        was_down = False
+        talk_down, here_down = pi_buttons()
+        print("Top button: hold and talk. Bottom button: here or away.", flush=True)
+        was_talking = was_here_down = False
         while True:
-            down = pressed()
-            if down and not was_down:
-                recorder.start()
+            talking, here_pressed = talk_down(), here_down()
+            if talking and not was_talking:
+                start_talking()
                 print("recording...", flush=True)
-            elif was_down and not down:
+            elif was_talking and not talking:
                 send()
-            was_down = down
+            if here_pressed and not was_here_down:
+                box.set_here(not box.here)
+            was_talking, was_here_down = talking, here_pressed
             time.sleep(0.02)
     else:
         while True:
-            input("Enter = start talking  ")
-            recorder.start()
+            if input("Enter = talk, h = here or away  ").strip().lower() == "h":
+                box.set_here(not box.here)
+                continue
+            start_talking()
             input("recording... Enter = send  ")
             send()
 
