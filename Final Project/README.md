@@ -46,42 +46,26 @@ The one thing that has to work is the link between the two boxes: I hold the but
 
 It works as of Nov 30, in both directions. Box A is my Pi with the PiTFT, a mic and a speaker. I only have one Pi, so box B is my laptop for now. Holding the top PiTFT button records, letting go sends the clip to the class MQTT broker on `IDD/akvar/a/clip`, and the laptop plays it. On the laptop Enter starts and stops the recording, and the Pi's speaker plays it.
 
-On the Pi:
-
-```
-recording...
-clip sent: 1.8 s
-```
-
-On the laptop:
-
-```
-clip from 'a': 1.8 s, playing
-```
-
 Both boxes run the same script, [`akvar/node.py`](akvar/node.py). Recording is `arecord` and playing is `aplay`, so there is no audio library to install. A clip is raw sound in one fixed format (16 kHz, 16-bit, mono) and at most ten seconds, and a box drops anything that is not that. The class broker is shared, so anyone on it could listen in. For the test with my sister I will use my own broker.
 
-Not built yet: presence, the rule that a clip only plays live when both people are there, held messages, quiet hours and the lights.
-
-To run it on the Pi, with the venv from the labs. The course's screen service holds the PiTFT buttons, so it has to be stopped first. It comes back on reboot.
+The both-there rule works too, with a button standing in for the presence sensor. Each box has a second button that says I'm here or I left (the bottom PiTFT button, or typing h on the laptop). A clip plays at once only if the person at the receiving box is there. If they are away, the box holds it and plays it when they come back. A box only shows whether the other person is there while you are at yours. I ran all three cases between the Pi and the laptop on Nov 30: live, held on the laptop, and held on the Pi. Lines from the terminals that night, the first two from the Pi run and the last two from a run with both boxes on the laptop:
 
 ```
-sudo systemctl stop piscreen.service
-. ~/venv/bin/activate
-cd "Final Project/akvar"
-pip install -r requirements.txt
-export MQTT_PASSWORD=...        # the class broker password
-python node.py --name a
+clip sent: 2.2 s, live
+clip sent: 2.9 s, they are away, it waits for them
+clip from 'a' held, 1 waiting
+playing a held clip, 2.2 s
 ```
 
-On a laptop:
+Each box decides from its own button whether to play or hold, so a fake presence message on the shared broker cannot make a box talk into an empty room.
+
+Not built yet: a real presence sensor in place of the button, quiet hours and the lights.
+
+To run it, one line per box. `run.sh` picks the venv, reads the class broker password from my Lab 6 station file, and on the Pi stops the course's screen service, which otherwise holds the PiTFT buttons. The service comes back on reboot.
 
 ```
-cd "Final Project/akvar"
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-export MQTT_PASSWORD=...
-python node.py --name b --button key
+./run.sh --name a                  # on the Pi, with the venv from the labs in ~/venv
+./run.sh --name b --button key     # on a laptop, after: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ## AI use
