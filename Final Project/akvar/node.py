@@ -22,6 +22,7 @@ Needs MQTT_PASSWORD in the environment (the class broker's password).
 The class broker is shared: anyone on it can hear these clips.
 """
 import argparse
+import array
 import os
 import queue
 import subprocess
@@ -65,6 +66,22 @@ class Recorder:
             data = clip.read(MAX_BYTES)
         os.unlink(self.path)
         return data[:len(data) - len(data) % 2]  # whole samples only
+
+
+def trim_silence(data):
+    """Cut the quiet before the first word and after the last one.
+
+    Loud means a tenth of the clip's own peak, so a quiet mic still works. A
+    short margin stays on both ends so words are not clipped.
+    """
+    samples = array.array("h", data)
+    peak = max((abs(s) for s in samples), default=0)
+    if peak < 200:  # nothing but room noise: leave it alone
+        return data
+    loud = [i for i, s in enumerate(samples) if abs(s) >= peak // 10]
+    start = max(0, loud[0] - RATE // 10)
+    end = min(len(samples), loud[-1] + RATE // 5)
+    return samples[start:end].tobytes()
 
 
 class Box:
@@ -251,7 +268,7 @@ def main():
 
     def send():
         nonlocal recording_greeting
-        data = recorder.stop()
+        data = trim_silence(recorder.stop())
         seconds = len(data) / BYTES_PER_SECOND
         if len(data) < MIN_BYTES:
             print("too short, not sent", flush=True)
