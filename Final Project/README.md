@@ -46,7 +46,9 @@ The one thing that has to work is the link between the two boxes: I hold the but
 
 It works between two Raspberry Pis as of Dec 1, in both directions.
 
-[Video: the core loop on two Pis (1 min 42 s)](media/checkoff-two-pis.mp4)
+https://github.com/user-attachments/assets/df6b3791-30fa-4462-90a2-72947a84e49d
+
+The same video as a file, full size: [media/checkoff-two-pis.mp4](media/checkoff-two-pis.mp4)
 
 Box A is my Pi 5 with the PiTFT, a USB mic and a USB speaker. Box B is a second Pi 5 with a USB mic, speakers on a USB audio adapter, and a small OLED. Each box has a Qwiic button. Holding it records, and the button lights up while it does. Letting go sends the clip to the class MQTT broker on `IDD/akvar/a/clip` or `IDD/akvar/b/clip`, and the other box plays it. On Nov 30 I first ran this between the Pi and my laptop. At the check-off on Dec 1 the laptop did not read as a device, so I bought a second Pi and set it up from a copy of the first one's card.
 
