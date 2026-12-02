@@ -126,6 +126,10 @@ class Box:
         with self.lock:
             return any(self.other_here.values())
 
+    def who_is_away(self):
+        with self.lock:
+            return [who for who, there in self.other_here.items() if not there]
+
 
 def player(clips, device):
     """One thread plays clips in order, off the MQTT network thread."""
@@ -180,6 +184,8 @@ def main():
     parser.add_argument("--button", choices=["pi", "qwiic", "key"], default="pi",
                         help="pi: two buttons on GPIO 23 and 24. qwiic: Qwiic button talks, "
                              "GPIO 24 is here or away. key: keyboard")
+    parser.add_argument("--greeting", action="store_true",
+                        help="the first thing you record becomes your away message")
     parser.add_argument("--mic", default="default", help="ALSA capture device (arecord -L)")
     parser.add_argument("--speaker", default="default", help="ALSA playback device (aplay -L)")
     parser.add_argument("--broker", default=os.getenv("MQTT_BROKER", "farlab.infosci.cornell.edu"))
@@ -193,6 +199,9 @@ def main():
 
     clip_topic = f"{ROOT}/{args.name}/clip"
     here_topic = f"{ROOT}/{args.name}/here"
+    greeting_topic = f"{ROOT}/{args.name}/greeting"
+    greetings = {}  # who -> their away message; kept by the broker, so it survives a restart
+    recording_greeting = args.greeting
 
     clips = queue.Queue()
     threading.Thread(target=player, args=(clips, args.speaker), daemon=True).start()
@@ -208,23 +217,26 @@ def main():
 
     def on_connect(client, userdata, flags, reason_code, properties):
         print(f"MQTT: {reason_code}", flush=True)
-        client.subscribe([(f"{ROOT}/+/clip", 1), (f"{ROOT}/+/here", 1)])
+        client.subscribe([(f"{ROOT}/+/clip", 1), (f"{ROOT}/+/here", 1), (f"{ROOT}/+/greeting", 1)])
         client.publish(here_topic, "1" if box.here else "0", qos=1, retain=True)
 
     def on_message(client, userdata, message):
         _, _, who, kind = (message.topic.split("/") + ["", ""])[:4]
         who = repr(who[:16])
-        if message.topic in (clip_topic, here_topic):
+        if message.topic in (clip_topic, here_topic, greeting_topic):
             return  # our own messages echoed back by the broker
         data = message.payload
+        sound = MIN_BYTES <= len(data) <= MAX_BYTES and len(data) % 2 == 0
         if kind == "here":
             if data in (b"0", b"1"):
                 box.on_here(who, data == b"1")
         elif kind == "clip":
-            if MIN_BYTES <= len(data) <= MAX_BYTES and len(data) % 2 == 0:
+            if sound:
                 box.on_clip(who, data)
             else:
                 print(f"dropped a {len(data)} byte message from {who}", flush=True)
+        elif kind == "greeting" and sound:
+            greetings[who] = data  # only ever played here, to the person who just sent
 
     client.on_connect = on_connect
     client.on_message = on_message
@@ -238,13 +250,26 @@ def main():
         recorder.start()
 
     def send():
+        nonlocal recording_greeting
         data = recorder.stop()
+        seconds = len(data) / BYTES_PER_SECOND
         if len(data) < MIN_BYTES:
             print("too short, not sent", flush=True)
             return
+        if recording_greeting:
+            recording_greeting = False
+            client.publish(greeting_topic, data, qos=1, retain=True)
+            print(f"away message saved: {seconds:.1f} s", flush=True)
+            return
         client.publish(clip_topic, data, qos=1)
-        where = "live" if box.other_is_there() else "they are away, it waits for them"
-        print(f"clip sent: {len(data) / BYTES_PER_SECOND:.1f} s, {where}", flush=True)
+        if box.other_is_there():
+            print(f"clip sent: {seconds:.1f} s, live", flush=True)
+            return
+        print(f"clip sent: {seconds:.1f} s, they are away, it waits for them", flush=True)
+        for who in box.who_is_away():
+            if who in greetings:
+                print(f"playing the away message from {who}", flush=True)
+                clips.put(greetings[who])
 
     if args.button in ("pi", "qwiic"):
         talk_down, here_down = pi_buttons()
@@ -255,6 +280,8 @@ def main():
         else:
             print("Top button: hold and talk. Bottom button: here or away.", flush=True)
         print("Double tap the talk button: here or away.", flush=True)
+        if recording_greeting:
+            print("Hold the talk button and say your away message.", flush=True)
         was_talking = was_here_down = False
         pressed_at = last_tap = 0.0
         here_before_taps = box.here
