@@ -39,6 +39,8 @@ BYTES_PER_SECOND = RATE * 2          # 16-bit mono
 MAX_BYTES = MAX_SECONDS * BYTES_PER_SECOND
 MIN_BYTES = BYTES_PER_SECOND // 5    # under 0.2 s is a slip of the finger
 MAX_HELD = 5                         # clips kept for someone who is away
+TAP_SECONDS = 0.4                    # a press shorter than this is a tap, not a clip
+DOUBLE_TAP_SECONDS = 0.6             # two taps this close together: here or away
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
 
 
@@ -252,16 +254,31 @@ def main():
             print("Qwiic button: hold and talk. GPIO 24: here or away.", flush=True)
         else:
             print("Top button: hold and talk. Bottom button: here or away.", flush=True)
+        print("Double tap the talk button: here or away.", flush=True)
         was_talking = was_here_down = False
+        pressed_at = last_tap = 0.0
+        here_before_taps = box.here
         while True:
             talking, here_pressed = talk_down(), here_down()
+            now = time.monotonic()
             if talking and not was_talking:
+                if now - last_tap > DOUBLE_TAP_SECONDS:
+                    here_before_taps = box.here  # a press marks us here, so remember first
+                pressed_at = now
                 start_talking()
                 light(True)
                 print("recording...", flush=True)
             elif was_talking and not talking:
                 light(False)
-                send()
+                if now - pressed_at >= TAP_SECONDS:
+                    send()
+                else:  # a tap: nothing is sent, two in a row switch here and away
+                    recorder.stop()
+                    if now - last_tap <= DOUBLE_TAP_SECONDS:
+                        box.set_here(not here_before_taps)
+                        last_tap = 0.0
+                    else:
+                        last_tap = now
             if here_pressed and not was_here_down:
                 box.set_here(not box.here)
             was_talking, was_here_down = talking, here_pressed
