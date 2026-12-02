@@ -42,6 +42,8 @@ MIN_BYTES = BYTES_PER_SECOND // 5    # under 0.2 s is a slip of the finger
 MAX_HELD = 5                         # clips kept for someone who is away
 TAP_SECONDS = 0.4                    # a press shorter than this is a tap, not a clip
 DOUBLE_TAP_SECONDS = 0.6             # two taps this close together: here or away
+LIGHT_RECORDING = 255                # button light while recording, out of 255
+LIGHT_THERE = 20                     # dim glow: the other person is there
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
 
 
@@ -185,9 +187,9 @@ def qwiic_talk_button():
             pass
         return last
 
-    def light(on):
+    def light(level):  # 0 is off, 255 is full
         try:
-            button.LED_on(120) if on else button.LED_off()
+            button.LED_on(level) if level else button.LED_off()
         except OSError:
             pass
 
@@ -290,7 +292,7 @@ def main():
 
     if args.button in ("pi", "qwiic"):
         talk_down, here_down = pi_buttons()
-        light = lambda on: None
+        light = lambda level: None
         if args.button == "qwiic":
             talk_down, light = qwiic_talk_button()
             print("Qwiic button: hold and talk. GPIO 24: here or away.", flush=True)
@@ -301,6 +303,7 @@ def main():
             print("Hold the talk button and say your away message.", flush=True)
         was_talking = was_here_down = False
         pressed_at = last_tap = 0.0
+        shown = None  # light level last written; None forces the first write
         here_before_taps = box.here
         while True:
             talking, here_pressed = talk_down(), here_down()
@@ -310,10 +313,8 @@ def main():
                     here_before_taps = box.here  # a press marks us here, so remember first
                 pressed_at = now
                 start_talking()
-                light(True)
                 print("recording...", flush=True)
             elif was_talking and not talking:
-                light(False)
                 if now - pressed_at >= TAP_SECONDS:
                     send()
                 else:  # a tap: nothing is sent, two in a row switch here and away
@@ -325,6 +326,17 @@ def main():
                         last_tap = now
             if here_pressed and not was_here_down:
                 box.set_here(not box.here)
+            # The light: bright while recording; a dim glow when the other person
+            # is there, shown only while we are here too (the window rule).
+            if talking:
+                level = LIGHT_RECORDING
+            elif box.here and box.other_is_there():
+                level = LIGHT_THERE
+            else:
+                level = 0
+            if level != shown:
+                light(level)
+                shown = level
             was_talking, was_here_down = talking, here_pressed
             time.sleep(0.02)
     else:
