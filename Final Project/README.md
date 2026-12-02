@@ -44,30 +44,40 @@ If audio between two boxes doesn't work by Dec 1, the far end becomes a phone we
 
 The one thing that has to work is the link between the two boxes: I hold the button on one box, talk, let go, and my voice plays on the other box. Everything else in Akvar sits on that. Presence is the same kind of message with a yes or no in it, and a held voice message is the same clip played later.
 
-It works as of Nov 30, in both directions. Box A is my Pi with the PiTFT, a mic and a speaker. I only have one Pi, so box B is my laptop for now. Holding the top PiTFT button records, letting go sends the clip to the class MQTT broker on `IDD/akvar/a/clip`, and the laptop plays it. On the laptop Enter starts and stops the recording, and the Pi's speaker plays it.
+It works between two Raspberry Pis as of Dec 1, in both directions.
 
-Both boxes run the same script, [`akvar/node.py`](akvar/node.py). Recording is `arecord` and playing is `aplay`, so there is no audio library to install. A clip is raw sound in one fixed format (16 kHz, 16-bit, mono) and at most ten seconds, and a box drops anything that is not that. The class broker is shared, so anyone on it could listen in. For the test with my sister I will use my own broker.
+[Video: the core loop on two Pis (1 min 42 s)](media/checkoff-two-pis.mp4)
 
-The both-there rule works too, with a button standing in for the presence sensor. Each box has a second button that says I'm here or I left (the bottom PiTFT button, or typing h on the laptop). A clip plays at once only if the person at the receiving box is there. If they are away, the box holds it and plays it when they come back. A box only shows whether the other person is there while you are at yours. I ran all three cases between the Pi and the laptop on Nov 30: live, held on the laptop, and held on the Pi. Lines from the terminals that night, the first two from the Pi run and the last two from a run with both boxes on the laptop:
+Box A is my Pi 5 with the PiTFT, a USB mic and a USB speaker. Box B is a second Pi 5 with a USB mic, speakers on a USB audio adapter, and a small OLED. Each box has a Qwiic button. Holding it records, and the button lights up while it does. Letting go sends the clip to the class MQTT broker on `IDD/akvar/a/clip` or `IDD/akvar/b/clip`, and the other box plays it. On Nov 30 I first ran this between the Pi and my laptop. At the check-off on Dec 1 the laptop did not read as a device, so I bought a second Pi and set it up from a copy of the first one's card.
 
-```
-clip sent: 2.2 s, live
-clip sent: 2.9 s, they are away, it waits for them
-clip from 'a' held, 1 waiting
-playing a held clip, 2.2 s
-```
+Both boxes run the same script, [`akvar/node.py`](akvar/node.py). Recording is `arecord` and playing is `aplay`, so there is no audio library to install. A clip is raw sound in one fixed format (16 kHz, 16-bit, mono) and at most ten seconds, and a box drops anything that is not that. The script cuts the silence before the first word and after the last one. The class broker is shared, so anyone on it could listen in. For the test with my sister I will use my own broker.
 
-Each box decides from its own button whether to play or hold, so a fake presence message on the shared broker cannot make a box talk into an empty room.
+The both-there rule works too, with the button standing in for the presence sensor. A double tap says I'm here or I left. A clip plays at once only if the person at the receiving box is there. If they are away, the box holds it and plays it when they come back. Each box can also keep a short away message in its owner's voice. When I send to someone who is away, my box plays their away message, so I know my clip is waiting.
 
-Not built yet: a real presence sensor in place of the button, quiet hours and the lights.
+A box only shows whether the other person is there while I am at mine. For now the screens show it in two lines (`You: here`, `Them: away`, or how many clips are waiting), and the button glows dimly when the other person is there. The light ring will take over both jobs.
 
-To run it, one line per box. `run.sh` picks the venv, reads the class broker password from my Lab 6 station file, and on the Pi stops the course's screen service, which otherwise holds the PiTFT buttons. The service comes back on reboot.
+I ran all of it between the two Pis on Dec 1: a clip each way, a clip held and played on return, and the away message. Lines from the two terminals that night:
 
 ```
-./run.sh --name a                  # on the Pi, with the venv from the labs in ~/venv
-./run.sh --name b --button key     # on a laptop, after: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+box A   clip sent: 1.8 s, live
+box B   clip from 'a': 1.8 s, playing
+box B   clip sent: 2.0 s, live
+box A   clip from 'b': 2.0 s, playing
+```
+
+Each box decides from its own button whether to play or hold, so a fake presence message on the shared broker cannot make a box talk into an empty room. A fake away message could only play on the box of the person who just sent a clip.
+
+Not built yet: the distance sensor in place of the double tap, the light ring and week lights, quiet hours, and the box bodies.
+
+To run it, one line per box. `run.sh` picks the venv, reads the class broker password from my Lab 6 station file, and on the Pi stops the course's screen service, which otherwise holds the PiTFT. The service comes back on reboot. The Pis need `sparkfun-qwiic-button` and `adafruit-circuitpython-ssd1306` in the labs' venv at `~/venv`.
+
+```
+./run.sh --name a --button qwiic --screen pitft    # box A, Pi with the PiTFT
+./run.sh --name b --button qwiic --screen oled     # box B, Pi with the Qwiic OLED
+./run.sh --name b --button key                     # a laptop instead of a Pi: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+./run.sh --name a --button key --greeting          # record box A's away message: the first thing I say is saved
 ```
 
 ## AI use
 
-The idea is mine. Claude helped look up what exists and write this up. Claude wrote `akvar/node.py` from my plan and drafted the check-off section from what I ran; I ran the tests myself.
+The idea is mine, and so are the double tap, the away message and putting here or away on the screens. Claude helped look up what exists, helped pick the parts, and suggested the dim glow on the button. Claude wrote `akvar/node.py` from my plan and drafted this check-off section from what I ran; I ran the tests myself.
