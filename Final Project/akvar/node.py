@@ -145,6 +145,10 @@ class Box:
         with self.lock:
             return any(self.other_here.values())
 
+    def waiting(self):
+        with self.lock:
+            return len(self.held)
+
     def who_is_away(self):
         with self.lock:
             return [who for who, there in self.other_here.items() if not there]
@@ -196,6 +200,52 @@ def qwiic_talk_button():
     return pressed, light
 
 
+class Screen:
+    """Two lines of text on the PiTFT (box A) or the small OLED (box B).
+
+    Set up the way the Lab 2 and Lab 4 examples do it.
+    """
+
+    def __init__(self, kind):
+        import board
+        from PIL import Image, ImageDraw, ImageFont
+        self.Image, self.ImageDraw = Image, ImageDraw
+        if kind == "pitft":
+            import digitalio
+            import adafruit_rgb_display.st7789 as st7789
+            display = st7789.ST7789(board.SPI(), cs=digitalio.DigitalInOut(board.D5),
+                                    dc=digitalio.DigitalInOut(board.D25), rst=None,
+                                    baudrate=64000000, width=135, height=240,
+                                    x_offset=53, y_offset=40)
+            backlight = digitalio.DigitalInOut(board.D22)
+            backlight.switch_to_output(value=True)
+            self.backlight = backlight  # keep it, or the pin is released and the screen goes dark
+            self.size, self.mode, points = (240, 135), "RGB", 40
+            self.push = lambda image: display.image(image, 90)
+        else:
+            import adafruit_ssd1306
+            display = adafruit_ssd1306.SSD1306_I2C(128, 32, board.I2C())
+
+            def push(image):
+                display.image(image)
+                display.show()
+
+            self.size, self.mode, points = (128, 32), "1", 14
+            self.push = push
+        self.font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", points)
+        self.step = self.size[1] // 2
+
+    def show(self, lines):
+        image = self.Image.new(self.mode, self.size)
+        draw = self.ImageDraw.Draw(image)
+        for row, text in enumerate(lines):
+            draw.text((2, row * self.step), text, font=self.font, fill="white")
+        try:
+            self.push(image)
+        except OSError:
+            pass  # a loose display cable must not stop the box
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -203,6 +253,8 @@ def main():
     parser.add_argument("--button", choices=["pi", "qwiic", "key"], default="pi",
                         help="pi: two buttons on GPIO 23 and 24. qwiic: Qwiic button talks, "
                              "GPIO 24 is here or away. key: keyboard")
+    parser.add_argument("--screen", choices=["none", "pitft", "oled"], default="none",
+                        help="show here or away on the PiTFT or the Qwiic OLED")
     parser.add_argument("--greeting", action="store_true",
                         help="the first thing you record becomes your away message")
     parser.add_argument("--mic", default="default", help="ALSA capture device (arecord -L)")
@@ -305,6 +357,8 @@ def main():
         pressed_at = last_tap = 0.0
         shown = None  # light level last written; None forces the first write
         here_before_taps = box.here
+        screen = Screen(args.screen) if args.screen != "none" else None
+        drawn = None  # what the screen last showed
         while True:
             talking, here_pressed = talk_down(), here_down()
             now = time.monotonic()
@@ -337,6 +391,18 @@ def main():
             if level != shown:
                 light(level)
                 shown = level
+            if screen:
+                # Same window rule: the other person's line shows only while we are here.
+                if talking:
+                    lines = ("Recording", "")
+                elif box.here:
+                    lines = ("You: here", "Them: there" if box.other_is_there() else "Them: away")
+                else:
+                    waiting = box.waiting()
+                    lines = ("You: away", f"{waiting} waiting" if waiting else "")
+                if lines != drawn:
+                    screen.show(lines)
+                    drawn = lines
             was_talking, was_here_down = talking, here_pressed
             time.sleep(0.02)
     else:
