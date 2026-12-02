@@ -1,6 +1,7 @@
 """Akvar node: one box. Runs the same on the Pi and on a laptop.
 
     python node.py --name a                  # Pi: PiTFT buttons
+    python node.py --name b --button qwiic   # Pi: Qwiic button talks
     python node.py --name b --button key     # laptop: keyboard
 
 Hold the top button, talk, let go: the clip goes to the other box. It plays
@@ -142,11 +143,41 @@ def pi_buttons():
     return (lambda: not talk.value), (lambda: not here.value)  # pulled up: pressed reads LOW
 
 
+def qwiic_talk_button():
+    """The SparkFun Qwiic button as the talk button. Returns (pressed, light)."""
+    import qwiic_button
+    button = qwiic_button.QwiicButton()
+    if not button.begin():
+        sys.exit("Qwiic button not found. Check its cable.")
+    button.LED_off()
+    last = False
+
+    def pressed():
+        # A loose cable makes one read fail. Keep the last answer so a glitch
+        # neither cuts a clip short nor stops the box.
+        nonlocal last
+        try:
+            last = bool(button.is_button_pressed())
+        except OSError:
+            pass
+        return last
+
+    def light(on):
+        try:
+            button.LED_on(120) if on else button.LED_off()
+        except OSError:
+            pass
+
+    return pressed, light
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--name", required=True, help="this box: a or b")
-    parser.add_argument("--button", choices=["pi", "key"], default="pi")
+    parser.add_argument("--button", choices=["pi", "qwiic", "key"], default="pi",
+                        help="pi: two buttons on GPIO 23 and 24. qwiic: Qwiic button talks, "
+                             "GPIO 24 is here or away. key: keyboard")
     parser.add_argument("--mic", default="default", help="ALSA capture device (arecord -L)")
     parser.add_argument("--speaker", default="default", help="ALSA playback device (aplay -L)")
     parser.add_argument("--broker", default=os.getenv("MQTT_BROKER", "farlab.infosci.cornell.edu"))
@@ -213,16 +244,23 @@ def main():
         where = "live" if box.other_is_there() else "they are away, it waits for them"
         print(f"clip sent: {len(data) / BYTES_PER_SECOND:.1f} s, {where}", flush=True)
 
-    if args.button == "pi":
+    if args.button in ("pi", "qwiic"):
         talk_down, here_down = pi_buttons()
-        print("Top button: hold and talk. Bottom button: here or away.", flush=True)
+        light = lambda on: None
+        if args.button == "qwiic":
+            talk_down, light = qwiic_talk_button()
+            print("Qwiic button: hold and talk. GPIO 24: here or away.", flush=True)
+        else:
+            print("Top button: hold and talk. Bottom button: here or away.", flush=True)
         was_talking = was_here_down = False
         while True:
             talking, here_pressed = talk_down(), here_down()
             if talking and not was_talking:
                 start_talking()
+                light(True)
                 print("recording...", flush=True)
             elif was_talking and not talking:
+                light(False)
                 send()
             if here_pressed and not was_here_down:
                 box.set_here(not box.here)
