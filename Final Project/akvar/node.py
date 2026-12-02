@@ -356,33 +356,32 @@ def main():
         was_talking = was_here_down = was_recording = False
         pressed_at = last_tap = 0.0
         shown = None  # light level last written; None forces the first write
-        here_before_taps = box.here
         screen = Screen(args.screen) if args.screen != "none" else None
         drawn = None  # what the screen last showed
         while True:
             talking, here_pressed = talk_down(), here_down()
             now = time.monotonic()
             if talking and not was_talking:
-                if now - last_tap > DOUBLE_TAP_SECONDS:
-                    here_before_taps = box.here  # a press marks us here, so remember first
                 pressed_at = now
-                start_talking()  # the mic starts now so the first word is not lost
+                recorder.start()  # the mic starts now so the first word is not lost
             elif was_talking and not talking:
                 if now - pressed_at >= TAP_SECONDS:
+                    box.set_here(True)  # talking counts as being here
                     send()
                 else:  # a tap: nothing is sent, two in a row switch here and away
                     recorder.stop()
                     if now - last_tap <= DOUBLE_TAP_SECONDS:
-                        box.set_here(not here_before_taps)
+                        box.set_here(not box.here)
                         last_tap = 0.0
                     else:
                         last_tap = now
             if here_pressed and not was_here_down:
                 box.set_here(not box.here)
             # A press only counts as recording once it has outlasted a tap, so a
-            # double tap does not flash "recording" twice.
+            # tap neither marks us here nor shows as recording.
             recording = talking and now - pressed_at >= TAP_SECONDS
             if recording and not was_recording:
+                box.set_here(True)
                 print("recording...", flush=True)
             was_recording = recording
             # The light: bright while recording; a dim glow when the other person
