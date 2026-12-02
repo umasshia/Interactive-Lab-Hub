@@ -353,7 +353,7 @@ def main():
         print("Double tap the talk button: here or away.", flush=True)
         if recording_greeting:
             print("Hold the talk button and say your away message.", flush=True)
-        was_talking = was_here_down = False
+        was_talking = was_here_down = was_recording = False
         pressed_at = last_tap = 0.0
         shown = None  # light level last written; None forces the first write
         here_before_taps = box.here
@@ -366,8 +366,7 @@ def main():
                 if now - last_tap > DOUBLE_TAP_SECONDS:
                     here_before_taps = box.here  # a press marks us here, so remember first
                 pressed_at = now
-                start_talking()
-                print("recording...", flush=True)
+                start_talking()  # the mic starts now so the first word is not lost
             elif was_talking and not talking:
                 if now - pressed_at >= TAP_SECONDS:
                     send()
@@ -380,9 +379,15 @@ def main():
                         last_tap = now
             if here_pressed and not was_here_down:
                 box.set_here(not box.here)
+            # A press only counts as recording once it has outlasted a tap, so a
+            # double tap does not flash "recording" twice.
+            recording = talking and now - pressed_at >= TAP_SECONDS
+            if recording and not was_recording:
+                print("recording...", flush=True)
+            was_recording = recording
             # The light: bright while recording; a dim glow when the other person
             # is there, shown only while we are here too (the window rule).
-            if talking:
+            if recording:
                 level = LIGHT_RECORDING
             elif box.here and box.other_is_there():
                 level = LIGHT_THERE
@@ -393,7 +398,7 @@ def main():
                 shown = level
             if screen:
                 # Same window rule: the other person's line shows only while we are here.
-                if talking:
+                if recording:
                     lines = ("Recording", "")
                 elif box.here:
                     lines = ("You: here", "Them: there" if box.other_is_there() else "Them: away")
