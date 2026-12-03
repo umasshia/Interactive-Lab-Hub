@@ -3,14 +3,18 @@
     python node.py --name a                  # Pi: PiTFT buttons
     python node.py --name b --button qwiic   # Pi: Qwiic button talks
     python node.py --name b --button key     # laptop: keyboard
+    python node.py --name a --button qwiic --ring --sensor   # the full box
 
 Hold the top button, talk, let go: the clip goes to the other box. It plays
 there right away if that person is at their box. If not, it waits and plays
 when they come back.
 
-Presence is a stand-in for now: the bottom PiTFT button (or typing h on a
-laptop) says "I'm here" or "I left". A sensor replaces it later, in one
-place. Talking also counts as being here.
+Presence: with --sensor, the distance sensor says whether you are at the
+box. Without it, a double tap, the GPIO 24 button (or typing h on a laptop)
+switches here and away, and talking counts as being here.
+
+The ring (--ring) glows warm white while the other person is there, fades
+out over two minutes after they leave, and is dark when they are away.
 
 The window rule: a box shows whether the other person is there only while
 you are at yours.
@@ -44,6 +48,14 @@ TAP_SECONDS = 0.4                    # a press shorter than this is a tap, not a
 DOUBLE_TAP_SECONDS = 0.6             # two taps this close together: here or away
 LIGHT_RECORDING = 255                # button light while recording, out of 255
 LIGHT_THERE = 20                     # dim glow: the other person is there
+RING_PIXELS = 16                     # NeoPixel Ring 16 RGBW
+NEODRIVER_ADDRESS = 0x60
+NEODRIVER_PIN = 15                   # the NeoDriver's pixel output on its seesaw chip
+RING_THERE = 40                      # warm white level when the other person is there, out of 255
+JUST_LEFT_SECONDS = 120              # the ring fades out over this long after they leave
+NEAR_CM = 80                         # closer than this to the sensor counts as sitting at the box
+ARRIVE_SECONDS = 1.0                 # seen this long: here
+LEAVE_SECONDS = 10.0                 # nothing seen this long: away, so leaning back does not count
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
 
 
@@ -99,6 +111,7 @@ class Box:
         self.say = say
         self.here = False
         self.other_here = {}
+        self.left_at = {}           # who -> when they went from there to away
         self.held = []
         self.lock = threading.Lock()
 
@@ -136,6 +149,12 @@ class Box:
     def on_here(self, who, there):
         with self.lock:
             changed = self.other_here.get(who) != there
+            # Only a real leave starts the fade. The away a box hears when it
+            # first connects (retained, or the last will) is plain away.
+            if self.other_here.get(who) and not there:
+                self.left_at[who] = time.monotonic()
+            elif there:
+                self.left_at.pop(who, None)
             self.other_here[who] = there
             show = self.here and changed
         if show:
@@ -144,6 +163,16 @@ class Box:
     def other_is_there(self):
         with self.lock:
             return any(self.other_here.values())
+
+    def other_state(self):
+        """("there", 0), ("left", seconds since they left) or ("away", 0)."""
+        with self.lock:
+            if any(self.other_here.values()):
+                return "there", 0
+            since = min((time.monotonic() - t for t in self.left_at.values()), default=None)
+        if since is not None and since < JUST_LEFT_SECONDS:
+            return "left", since
+        return "away", 0
 
     def waiting(self):
         with self.lock:
@@ -198,6 +227,84 @@ def qwiic_talk_button():
             pass
 
     return pressed, light
+
+
+class Ring:
+    """The NeoPixel ring on the Adafruit NeoDriver, over I2C.
+
+    Only the white LED in each pixel is used: warm white is the glow from
+    the design calls. The pixels take their power from the 5 V terminal
+    block on the NeoDriver.
+    """
+
+    def __init__(self):
+        import board
+        from adafruit_seesaw import neopixel, seesaw
+        driver = seesaw.Seesaw(board.I2C(), addr=NEODRIVER_ADDRESS)
+        self.pixels = neopixel.NeoPixel(driver, NEODRIVER_PIN, RING_PIXELS,
+                                        pixel_order=neopixel.GRBW, auto_write=False)
+        self.glow(0)
+
+    def glow(self, level):  # 0 is dark, 255 is full
+        try:
+            self.pixels.fill((0, 0, 0, level))
+            self.pixels.show()
+        except OSError:
+            pass  # a loose cable must not stop the box
+
+
+def distance_sensor():
+    """The VL53L1X. Returns read(): centimetres, inf for nothing in range,
+    or None when there is no new reading yet."""
+    import adafruit_vl53l1x
+    import board
+    sensor = adafruit_vl53l1x.VL53L1X(board.I2C())
+    sensor.distance_mode = 1     # short: up to about 1.3 m, steadier in room light
+    sensor.timing_budget = 100   # ms per reading
+    sensor.start_ranging()
+
+    def read():
+        try:
+            if not sensor.data_ready:
+                return None
+            distance = sensor.distance
+            sensor.clear_interrupt()
+        except OSError:
+            return None
+        return float("inf") if distance is None else distance
+
+    return read
+
+
+class Presence:
+    """Here or away from the distance sensor, with no hardware in it.
+
+    Here after something has been nearer than near_cm for ARRIVE_SECONDS.
+    Away only after LEAVE_SECONDS with nothing near, so leaning back or a
+    missed reading does not count as leaving.
+    """
+
+    def __init__(self, read, near_cm=NEAR_CM):
+        self.read = read
+        self.near_cm = near_cm
+        self.here = False
+        self.near_since = None
+        self.last_near = None
+
+    def update(self, now):
+        distance = self.read()
+        if distance is not None:
+            if distance < self.near_cm:
+                self.last_near = now
+                if self.near_since is None:
+                    self.near_since = now
+            else:
+                self.near_since = None
+        if not self.here and self.near_since is not None and now - self.near_since >= ARRIVE_SECONDS:
+            self.here = True
+        elif self.here and now - self.last_near >= LEAVE_SECONDS:
+            self.here = False
+        return self.here
 
 
 class Screen:
@@ -255,6 +362,13 @@ def main():
                              "GPIO 24 is here or away. key: keyboard")
     parser.add_argument("--screen", choices=["none", "pitft", "oled"], default="none",
                         help="show here or away on the PiTFT or the Qwiic OLED")
+    parser.add_argument("--ring", action="store_true",
+                        help="NeoPixel ring on the NeoDriver: glows while they are there, "
+                             "fades over 2 minutes after they leave")
+    parser.add_argument("--sensor", action="store_true",
+                        help="the distance sensor decides here or away (taps and GPIO 24 stop doing it)")
+    parser.add_argument("--near-cm", type=float, default=NEAR_CM,
+                        help=f"nearer than this counts as at the box (default {NEAR_CM})")
     parser.add_argument("--greeting", action="store_true",
                         help="the first thing you record becomes your away message")
     parser.add_argument("--mic", default="default", help="ALSA capture device (arecord -L)")
@@ -263,6 +377,9 @@ def main():
     parser.add_argument("--port", type=int, default=1883)
     parser.add_argument("--username", default=os.getenv("MQTT_USERNAME", "idd"))
     args = parser.parse_args()
+
+    if (args.ring or args.sensor) and args.button == "key":
+        parser.error("--ring and --sensor need a Pi (--button pi or qwiic)")
 
     password = os.getenv("MQTT_PASSWORD")
     if not password:
@@ -350,7 +467,19 @@ def main():
             print("Qwiic button: hold and talk. GPIO 24: here or away.", flush=True)
         else:
             print("Top button: hold and talk. Bottom button: here or away.", flush=True)
-        print("Double tap the talk button: here or away.", flush=True)
+        presence = Presence(distance_sensor(), args.near_cm) if args.sensor else None
+        if presence:
+            print(f"Distance sensor: here when nearer than {args.near_cm:.0f} cm.", flush=True)
+        else:
+            print("Double tap the talk button: here or away.", flush=True)
+        ring = Ring() if args.ring else None
+        ring_shown = None
+
+        def mark_here(here):
+            # With the sensor on, it alone decides; two sources would fight.
+            if presence is None:
+                box.set_here(here)
+
         if recording_greeting:
             print("Hold the talk button and say your away message.", flush=True)
         was_talking = was_here_down = was_recording = False
@@ -366,22 +495,24 @@ def main():
                 recorder.start()  # the mic starts now so the first word is not lost
             elif was_talking and not talking:
                 if now - pressed_at >= TAP_SECONDS:
-                    box.set_here(True)  # talking counts as being here
+                    mark_here(True)  # talking counts as being here
                     send()
                 else:  # a tap: nothing is sent, two in a row switch here and away
                     recorder.stop()
                     if now - last_tap <= DOUBLE_TAP_SECONDS:
-                        box.set_here(not box.here)
+                        mark_here(not box.here)
                         last_tap = 0.0
                     else:
                         last_tap = now
             if here_pressed and not was_here_down:
-                box.set_here(not box.here)
+                mark_here(not box.here)
+            if presence:
+                box.set_here(presence.update(now))  # no-op unless it changed
             # A press only counts as recording once it has outlasted a tap, so a
             # tap neither marks us here nor shows as recording.
             recording = talking and now - pressed_at >= TAP_SECONDS
             if recording and not was_recording:
-                box.set_here(True)
+                mark_here(True)
                 print("recording...", flush=True)
             was_recording = recording
             # The light: bright while recording; a dim glow when the other person
@@ -395,12 +526,25 @@ def main():
             if level != shown:
                 light(level)
                 shown = level
+            state, since = box.other_state()
+            if ring:
+                # Window rule again: dark while we are away, whatever they do.
+                if not box.here or state == "away":
+                    glow = 0
+                elif state == "there":
+                    glow = RING_THERE
+                else:  # just left: the same glow, fading to dark
+                    glow = round(RING_THERE * (1 - since / JUST_LEFT_SECONDS))
+                if glow != ring_shown:
+                    ring.glow(glow)
+                    ring_shown = glow
             if screen:
                 # Same window rule: the other person's line shows only while we are here.
                 if recording:
                     lines = ("Recording", "")
                 elif box.here:
-                    lines = ("You: here", "Them: there" if box.other_is_there() else "Them: away")
+                    them = {"there": "Them: there", "left": "Them: just left", "away": "Them: away"}
+                    lines = ("You: here", them[state])
                 else:
                     waiting = box.waiting()
                     lines = ("You: away", f"{waiting} waiting" if waiting else "")
