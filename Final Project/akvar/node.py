@@ -53,7 +53,7 @@ NEODRIVER_ADDRESS = 0x60
 NEODRIVER_PIN = 15                   # the NeoDriver's pixel output on its seesaw chip
 RING_THERE = 40                      # warm white level when the other person is there, out of 255
 JUST_LEFT_SECONDS = 120              # the ring fades out over this long after they leave
-NEAR_CM = 100                        # closer than this counts as at the box; sitting read 70 to 84 cm on Dec 4
+NEAR_CM = 150                        # at the desk or beside it counts; across the room does not (sitting read 70 to 84 cm)
 ARRIVE_SECONDS = 1.0                 # seen this long: here
 LEAVE_SECONDS = 10.0                 # nothing seen this long: away, so leaning back does not count
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
@@ -259,7 +259,7 @@ def distance_sensor():
     import adafruit_vl53l1x
     import board
     sensor = adafruit_vl53l1x.VL53L1X(board.I2C())
-    sensor.distance_mode = 1     # short: up to about 1.3 m, steadier in room light
+    sensor.distance_mode = 2     # long: short mode stops near 1.3 m, under NEAR_CM
     sensor.timing_budget = 100   # ms per reading
     sensor.start_ranging()
 
