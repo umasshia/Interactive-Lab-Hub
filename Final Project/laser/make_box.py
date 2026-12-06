@@ -9,7 +9,7 @@ Run: python3 make_box.py [button_hole_mm] [thickness_mm]
 import sys
 from pathlib import Path
 
-BUTTON_HOLE = float(sys.argv[1]) if len(sys.argv) > 1 else 12  # 10 mm tactile cap + 2 mm play (Dec 6)
+BUTTON_HOLE = float(sys.argv[1]) if len(sys.argv) > 1 else 14.5  # cap 13 mm at its widest ring + 1.5 mm play (Dec 6)
 T = float(sys.argv[2]) if len(sys.argv) > 2 else 3              # wall thickness
 
 # Outside size. Face and back are full size; sides sit between them;
