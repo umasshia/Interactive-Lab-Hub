@@ -114,15 +114,22 @@ def write(name, w, h, body):
         f'viewBox="0 0 {w} {h}">\n{body}</svg>\n')
 
 
-placed, sw, sh = pack(PARTS)
-cut, labels = "", ""
-for (name, w, h, feat), x, y in placed:
-    shape = feat()
-    if name != "back":                      # back draws its own outline with the notch
-        shape = rect(0, 0, w, h) + shape
-    cut += f'<g transform="translate({x} {y})">\n{shape}</g>\n'
-    labels += (f'<text x="{x + w / 2}" y="{y + h / 2}" font-size="5" text-anchor="middle" '
-               f'font-family="sans-serif">{name}</text>\n')
+def sheet(parts):
+    placed, sw, sh = pack(parts)
+    cut, labels = "", ""
+    for (name, w, h, feat), x, y in placed:
+        shape = feat()
+        if name != "back":                  # back draws its own outline with the notch
+            shape = rect(0, 0, w, h) + shape
+        cut += f'<g transform="translate({x} {y})">\n{shape}</g>\n'
+        labels += (f'<text x="{x + w / 2}" y="{y + h / 2}" font-size="5" text-anchor="middle" '
+                   f'font-family="sans-serif">{name}</text>\n')
+    return placed, sw, sh, cut, labels
+
+
+placed, sw, sh, cut, labels = sheet(PARTS)
+# Recut of single panels: the face and the top, the two that changed or burned on Dec 6.
+_, rw, rh, recut, _ = sheet([p for p in PARTS if p[0] in ("face", "top")])
 
 # Checks that the features stay inside their panels.
 assert RING_Y - RING_WIN / 2 > 0 and SENSOR_Y + SENSOR_WIN / 2 < H
@@ -134,6 +141,8 @@ assert ID - BUTTON_FROM_FACE + BUTTON_HOLE / 2 < ID
 
 write("akvar-box-cut.svg", sw, sh, cut)
 write("akvar-box-labelled.svg", sw, sh, cut + labels)   # for reading only, never cut this one
+write("akvar-face-top-cut.svg", rw, rh, recut)
+print(f"face and top only: {rw:.0f} x {rh:.0f} mm")
 print(f"sheet {sw:.0f} x {sh:.0f} mm, wall {T} mm, button hole {BUTTON_HOLE} mm")
 for (name, w, h, _), _, _ in placed:
     print(f"  {name}: {w:g} x {h:g}")
