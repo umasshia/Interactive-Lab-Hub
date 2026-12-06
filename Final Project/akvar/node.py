@@ -55,7 +55,8 @@ RING_THERE = 40                      # warm white level when the other person is
 JUST_LEFT_SECONDS = 120              # the ring fades out over this long after they leave
 NEAR_CM = 200                        # in the chair, pushed back, or beside the desk counts; the far wall read 280 cm
 ARRIVE_SECONDS = 1.0                 # seen this long: here
-LEAVE_SECONDS = 10.0                 # nothing seen this long: away, so leaning back does not count
+LEAVE_SECONDS = 5.0                  # nothing seen this long: away (light off); 10 s felt slow in test 1
+PLAY_SECONDS = 2.0                   # a clip plays only if someone was seen this recently, else it waits
 FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
 
 
@@ -114,6 +115,11 @@ class Box:
         self.left_at = {}           # who -> when they went from there to away
         self.held = []
         self.lock = threading.Lock()
+        # Whether a clip may play right now. Plain presence by default; the
+        # sensor narrows it to "someone seen in the last PLAY_SECONDS", so a
+        # clip sent just after someone walks off waits instead of playing to
+        # an empty room (test 1, Dec 5).
+        self.can_play = lambda: self.here
 
     def set_here(self, here):
         with self.lock:
@@ -135,7 +141,7 @@ class Box:
 
     def on_clip(self, who, clip):
         with self.lock:
-            live = self.here
+            live = self.can_play()
             if not live:
                 self.held.append(clip)
                 del self.held[:-MAX_HELD]
@@ -145,6 +151,21 @@ class Box:
             self.play(clip)
         else:
             self.say(f"clip from {who} held, {count} waiting")
+
+    def play_held_if_back(self):
+        """Play held clips once someone is seen again.
+
+        set_here only plays them on the away-to-here change. A clip held in
+        the seconds before the box marks someone away would otherwise wait
+        until they left and came back a second time.
+        """
+        with self.lock:
+            if not self.held or not self.here or not self.can_play():
+                return
+            waiting, self.held = self.held, []
+        for clip in waiting:
+            self.say(f"playing a held clip, {len(clip) / BYTES_PER_SECOND:.1f} s")
+            self.play(clip)
 
     def on_here(self, who, there):
         with self.lock:
@@ -305,6 +326,9 @@ class Presence:
         elif self.here and now - self.last_near >= LEAVE_SECONDS:
             self.here = False
         return self.here
+
+    def seen_recently(self, now):
+        return self.last_near is not None and now - self.last_near < PLAY_SECONDS
 
 
 class Screen:
@@ -469,6 +493,8 @@ def main():
             print("Top button: hold and talk. Bottom button: here or away.", flush=True)
         presence = Presence(distance_sensor(), args.near_cm) if args.sensor else None
         if presence:
+            box.can_play = lambda: box.here and presence.seen_recently(time.monotonic())
+        if presence:
             print(f"Distance sensor: here when nearer than {args.near_cm:.0f} cm.", flush=True)
         else:
             print("Double tap the talk button: here or away.", flush=True)
@@ -508,6 +534,7 @@ def main():
                 mark_here(not box.here)
             if presence:
                 box.set_here(presence.update(now))  # no-op unless it changed
+                box.play_held_if_back()
             # A press only counts as recording once it has outlasted a tap, so a
             # tap neither marks us here nor shows as recording.
             recording = talking and now - pressed_at >= TAP_SECONDS
