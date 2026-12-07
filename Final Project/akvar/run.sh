@@ -9,6 +9,7 @@ cd "$(dirname "$0")" || exit 1
 if [ -f "$HOME/venv/bin/activate" ] && [ "$(uname -m)" = aarch64 ]; then
     . "$HOME/venv/bin/activate"                    # the Pi's venv from the labs
     sudo systemctl stop piscreen.service           # it holds the buttons; back on reboot
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 100%     # box A's speaker was once found at 40%
 else
     . .venv/bin/activate
 fi
