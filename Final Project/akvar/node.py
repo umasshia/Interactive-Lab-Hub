@@ -13,8 +13,9 @@ Presence: with --sensor, the distance sensor says whether you are at the
 box. Without it, a double tap, the GPIO 24 button (or typing h on a laptop)
 switches here and away, and talking counts as being here.
 
-The ring (--ring) glows warm white while the other person is there, fades
-out over two minutes after they leave, and is dark when they are away.
+The ring (--ring) glows warm white while the other person is there. After
+they leave its lights go out one by one around the circle, and it is dark
+when they are away.
 
 The window rule: a box shows whether the other person is there only while
 you are at yours.
@@ -27,6 +28,7 @@ The class broker is shared: anyone on it can hear these clips.
 """
 import argparse
 import array
+import math
 import os
 import queue
 import subprocess
@@ -52,7 +54,7 @@ RING_PIXELS = 16                     # NeoPixel Ring 16 RGBW
 NEODRIVER_ADDRESS = 0x60
 NEODRIVER_PIN = 15                   # the NeoDriver's pixel output on its seesaw chip
 RING_THERE = 40                      # warm white level when the other person is there, out of 255
-JUST_LEFT_SECONDS = 120              # the ring fades out over this long after they leave
+JUST_LEFT_SECONDS = 10               # after they leave, the ring's lights go out one by one over this long (short for the show)
 NEAR_CM = 200                        # in the chair, pushed back, or beside the desk counts; the far wall read 280 cm
 ARRIVE_SECONDS = 1.0                 # seen this long: here
 LEAVE_SECONDS = 5.0                  # nothing seen this long: away (light off); 10 s felt slow in test 1
@@ -267,8 +269,13 @@ class Ring:
         self.glow(0)
 
     def glow(self, level):  # 0 is dark, 255 is full
+        self.arc(level, RING_PIXELS)
+
+    def arc(self, level, count):
+        """Light the first count pixels at level, the rest off."""
         try:
-            self.pixels.fill((0, 0, 0, level))
+            for i in range(RING_PIXELS):
+                self.pixels[i] = (0, 0, 0, level if i < count else 0)
             self.pixels.show()
         except OSError:
             pass  # a loose cable must not stop the box
@@ -388,7 +395,7 @@ def main():
                         help="show here or away on the PiTFT or the Qwiic OLED")
     parser.add_argument("--ring", action="store_true",
                         help="NeoPixel ring on the NeoDriver: glows while they are there, "
-                             "fades over 2 minutes after they leave")
+                             "goes out light by light after they leave")
     parser.add_argument("--sensor", action="store_true",
                         help="the distance sensor decides here or away (taps and GPIO 24 stop doing it)")
     parser.add_argument("--near-cm", type=float, default=NEAR_CM,
@@ -557,14 +564,15 @@ def main():
             if ring:
                 # Window rule again: dark while we are away, whatever they do.
                 if not box.here or state == "away":
-                    glow = 0
+                    lit = 0
                 elif state == "there":
-                    glow = RING_THERE
-                else:  # just left: the same glow, fading to dark
-                    glow = round(RING_THERE * (1 - since / JUST_LEFT_SECONDS))
-                if glow != ring_shown:
-                    ring.glow(glow)
-                    ring_shown = glow
+                    lit = RING_PIXELS
+                else:  # just left: the lights go out one by one around the circle
+                    left = max(0.0, 1 - since / JUST_LEFT_SECONDS)
+                    lit = math.ceil(RING_PIXELS * left)
+                if lit != ring_shown:
+                    ring.arc(RING_THERE, lit)
+                    ring_shown = lit
             if screen:
                 # Same window rule: the other person's line shows only while we are here.
                 if recording:
