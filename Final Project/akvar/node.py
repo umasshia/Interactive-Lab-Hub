@@ -29,9 +29,11 @@ The class broker is shared: anyone on it can hear these clips.
 """
 import argparse
 import array
+import atexit
 import math
 import os
 import queue
+import signal
 import subprocess
 import sys
 import tempfile
@@ -298,6 +300,19 @@ def ring_next(target, shown, since_step):
     return shown + 1
 
 
+def dark_on_exit(ring):
+    """Turn the ring off when the program stops.
+
+    The LEDs hold their last colour, so a stopped box would keep glowing as
+    if the other person were there. atexit covers Ctrl-C. A closed ssh
+    session (SIGHUP) or kill (SIGTERM) would end Python without running
+    it, so those become a normal exit first.
+    """
+    atexit.register(ring.glow, 0)
+    for stop in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(stop, lambda *_: sys.exit(0))
+
+
 def distance_sensor():
     """The VL53L1X. Returns read(): centimetres, inf for nothing in range,
     or None when there is no new reading yet."""
@@ -523,6 +538,8 @@ def main():
         else:
             print("Double tap the talk button: here or away.", flush=True)
         ring = Ring() if args.ring else None
+        if ring:
+            dark_on_exit(ring)
         ring_shown = None  # lights lit at the last write; None forces the first write
         ring_stepped = 0.0  # when the ring last changed
 
