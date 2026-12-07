@@ -13,7 +13,8 @@ Presence: with --sensor, the distance sensor says whether you are at the
 box. Without it, a double tap, the GPIO 24 button (or typing h on a laptop)
 switches here and away, and talking counts as being here.
 
-The ring (--ring) glows warm white while the other person is there. After
+The ring (--ring) glows warm white while the other person is there. It
+comes on one light at a time around the circle until it is full. After
 they leave its lights go out one by one around the circle, and it is dark
 when they are away.
 
@@ -55,6 +56,7 @@ NEODRIVER_ADDRESS = 0x60
 NEODRIVER_PIN = 15                   # the NeoDriver's pixel output on its seesaw chip
 RING_THERE = 40                      # warm white level when the other person is there, out of 255
 JUST_LEFT_SECONDS = 10               # after they leave, the ring's lights go out one by one over this long (short for the show)
+RING_ON_SECONDS = 1.6                # coming on, the ring's lights fill one by one round the circle over this long
 NEAR_CM = 200                        # in the chair, pushed back, or beside the desk counts; the far wall read 280 cm
 ARRIVE_SECONDS = 1.0                 # seen this long: here
 LEAVE_SECONDS = 5.0                  # nothing seen this long: away (light off); 10 s felt slow in test 1
@@ -281,6 +283,21 @@ class Ring:
             pass  # a loose cable must not stop the box
 
 
+def ring_next(target, shown, since_step):
+    """How many lights to show now, given how many should be lit (target),
+    how many are (shown) and the seconds since the last change.
+
+    Going down follows the target at once: the countdown after they leave
+    already moves one light at a time. Coming on never jumps: one more
+    light per step, so the ring fills round the circle.
+    """
+    if target <= shown:
+        return target
+    if since_step < RING_ON_SECONDS / RING_PIXELS:
+        return shown
+    return shown + 1
+
+
 def distance_sensor():
     """The VL53L1X. Returns read(): centimetres, inf for nothing in range,
     or None when there is no new reading yet."""
@@ -394,8 +411,8 @@ def main():
     parser.add_argument("--screen", choices=["none", "pitft", "oled"], default="none",
                         help="show here or away on the PiTFT or the Qwiic OLED")
     parser.add_argument("--ring", action="store_true",
-                        help="NeoPixel ring on the NeoDriver: glows while they are there, "
-                             "goes out light by light after they leave")
+                        help="NeoPixel ring on the NeoDriver: comes on light by light, glows while "
+                             "they are there, goes out light by light after they leave")
     parser.add_argument("--sensor", action="store_true",
                         help="the distance sensor decides here or away (taps and GPIO 24 stop doing it)")
     parser.add_argument("--near-cm", type=float, default=NEAR_CM,
@@ -506,7 +523,8 @@ def main():
         else:
             print("Double tap the talk button: here or away.", flush=True)
         ring = Ring() if args.ring else None
-        ring_shown = None
+        ring_shown = None  # lights lit at the last write; None forces the first write
+        ring_stepped = 0.0  # when the ring last changed
 
         def mark_here(here):
             # With the sensor on, it alone decides; two sources would fight.
@@ -570,9 +588,11 @@ def main():
                 else:  # just left: the lights go out one by one around the circle
                     left = max(0.0, 1 - since / JUST_LEFT_SECONDS)
                     lit = math.ceil(RING_PIXELS * left)
+                lit = ring_next(lit, ring_shown or 0, now - ring_stepped)
                 if lit != ring_shown:
                     ring.arc(RING_THERE, lit)
                     ring_shown = lit
+                    ring_stepped = now
             if screen:
                 # Same window rule: the other person's line shows only while we are here.
                 if recording:
