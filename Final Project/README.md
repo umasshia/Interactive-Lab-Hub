@@ -98,7 +98,7 @@ Left: the other person is there. Right: they just left and the lights are going 
 
 <img src="media/on-desk.jpg" alt="Box B on my desk" width="300">
 
-On my desk, where it lives.
+Box B on my desk.
 
 <img src="media/top-button.jpg" alt="A finger on the talk button on top of box B" width="300"> <img src="media/side-speaker.jpg" alt="The speaker slots on the side" width="300">
 
@@ -114,23 +114,25 @@ The first design for the box, from Nov 30: the talk button in the middle of the 
 
 The plan had a lot more in it than the boxes do. I cut the week lights, the crescent for her night and quiet hours for time, and I have not tested it with my sister yet. I also didn't set up my own broker, so it still runs on the class one.
 
-- **Body.** I wanted a white 3D print with the face thin enough for the light to come through. The printers were held up, and the lab didn't have enough plywood, so it's laser-cut cardboard, white side out.
-- **Button.** PiTFT buttons first, then a Qwiic button, which turned out too small. Now it's a 12 mm push button on top, because pressing a button that faces you is awkward. The first hole was 12 mm and the cap got stuck in it, so I recut it at 14.5 mm.
-- **Presence.** First a double tap, now a distance sensor. I decided "there" means at my desk, pushed back in the chair or beside it, so 2 m. 1.5 m cut off the chair pushed back. In class rooms 2 m picked up furniture, so at the show box A was at 120 cm and box B at 65.
-- **Screens.** Both boxes had one that said here or away. I took them off and the ring does that job.
-- **Ring.** It was going to fade over two minutes. For the show it goes out light by light over ten seconds, and the day of the show I made it come on in a circle too.
+I wanted the body to be a white 3D print with the face thin enough for the light to come through. The printers were held up and the lab didn't have enough plywood, so it's laser-cut cardboard, white side out.
+
+The button started as the PiTFT's buttons, then a Qwiic button, which turned out too small. Now it's a 12 mm push button on top, because pressing a button that faces you is awkward. The first hole was 12 mm and the cap got stuck in it, so I recut it at 14.5 mm.
+
+Being there was a double tap at first and is a distance sensor now. I decided "there" means at my desk, pushed back in the chair or beside it, so 2 m. 1.5 m cut off the chair pushed back. In class rooms 2 m picked up furniture, so at the show box A was at 120 cm and box B at 65.
+
+Both boxes had a screen that said here or away. I took them off and the ring does that job. The ring was going to fade over two minutes. For the show it goes out light by light over ten seconds, and the day of the show I made it come on in a circle too.
 
 ### Building it
 
-**Dec 1.** Box B's first button was jumper wires I touched together.
+On Dec 1 box B's first button was jumper wires I touched together.
 
 <img src="media/build/1-jumper-wires.jpg" alt="Jumper wires on the Pi header" width="240">
 
-**Dec 4.** I soldered both rings at the Makerlab and lit the first one through the driver. The wires came off on the way home, so test 1 had no rings.
+On Dec 4 I soldered both rings at the Makerlab and lit the first one through the driver. The wires came off on the way home, so test 1 had no rings.
 
 <img src="media/build/2-soldering.jpg" alt="Soldering the ring" width="240"> <img src="media/build/3-ring-wired.jpg" alt="The ring with its wires on" width="240"> <img src="media/build/4-first-chain.jpg" alt="Pi, button, sensor and light driver connected" width="240">
 
-**Dec 6.** New button, rings re-soldered, and the box. The laser only burned lines at first because it was out of focus.
+Dec 6 was the new button, the rings re-soldered, and the box. The laser only burned lines at first because it was out of focus.
 
 <img src="media/build/6-button.jpg" alt="The push button soldered to two wires" width="240"> <img src="media/build/5-pi-wiring.jpg" alt="Wires on the Pi header" width="240"> <img src="media/build/7-burned.jpg" alt="Burned outlines that did not cut through" width="240">
 
@@ -142,18 +144,18 @@ The plan had a lot more in it than the boxes do. I cut the week lights, the cres
 
 ### Test 1, Dec 5: housemates, bare boards
 
-**Plan.** Two people in two rooms, one box each, talking to each other while I watch and film. I wanted to see if they understood the light and what happens when one of them walks away. There were three housemates in all. The boxes were bare boards with no rings and no screens, so the only sign of the other person was the glow on the button.
+The plan was two people in two rooms, one box each, talking to each other while I watch and film. I wanted to see if they understood the light and what happens when one of them walks away. There were three housemates in all. The boxes were bare boards with no rings and no screens, so the only sign of the other person was the glow on the button.
 
-**What happened.** They said hi and answered each other live. Then one walked off and the other sent "Hey, are you there?". The away message played, and when the first one came back the held message played.
+They said hi and answered each other live. Then one walked off and the other sent "Hey, are you there?". The away message played, and when the first one came back the held message played.
 
-**What I saw.**
+What I saw:
 
 - They didn't really get what the light was.
 - The light went out almost too slow.
 - Someone sent a message right after the other one left, and instead of being held it played to the empty room.
 - The away message was in my voice, and it didn't make sense to them.
 
-**What I changed.**
+What I changed after it:
 
 | Problem | Change | Code |
 |---|---|---|
@@ -164,9 +166,9 @@ The plan had a lot more in it than the boxes do. I cut the week lights, the cres
 
 ### Test 2, Dec 7: the show, finished boxes
 
-**Plan.** The same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
+The plan was the same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
 
-**[The video](media/show-test.mp4)**
+[The video](media/show-test.mp4), 88 seconds:
 
 | Time | What to look for |
 |---|---|
@@ -177,14 +179,14 @@ The plan had a lot more in it than the boxes do. I cut the week lights, the cres
 | 1:07 | Box B's ring goes out one light at a time, because I left |
 | 1:22 | I'm back at box A and box B's ring is on again |
 
-**What I saw.**
+What I saw over the evening:
 
 - It was kind of intuitive, but I needed to explain it to most people.
 - Some people didn't hold the button. They pressed it and talked.
 - The room was loud, especially on box B's side, so what box B recorded was hard to hear.
 - When both buttons were held at the same time, some crazy sounds went through, really jarring and loud.
 
-The changes from test 1 held up: in the video the ring going out and coming back is how the classmate can tell that I left and came back. The four things above are not fixed. A press shorter than 0.4 seconds sends nothing and the box gives no sign of it, so the people who pressed and talked lost their message. I haven't found out what makes the sound when both buttons are held.
+In the video the classmate can tell that I left and came back from the ring going out and coming on again. The four things above are not fixed. A press shorter than 0.4 seconds sends nothing and the box gives no sign of it, so the people who pressed and talked lost their message. I haven't found out what makes the sound when both buttons are held.
 
 ## How to rebuild it
 
