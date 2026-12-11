@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="453mm" height="319mm" viewBox="0 0 453 319">
+<g transform="translate(5 5)">
+<rect x="0" y="0" width="120" height="180" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="60.0" cy="62" r="26.0" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="60.0" cy="118" r="5.0" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(130 5)">
+<path d="M 0 0 H 120 V 180 H 25.0 V 150 H 9.0 V 180 H 0 Z" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="20" y="8" width="80" height="5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="30" y="150" width="20" height="5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="112.5" cy="163.5" r="1.5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="112.5" cy="105.5" r="1.5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="63.5" cy="163.5" r="1.5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="63.5" cy="105.5" r="1.5" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(255 5)">
+<rect x="0" y="0" width="94" height="180" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="37.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="45.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="53.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="61.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="69.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="77.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(354 5)">
+<rect x="0" y="0" width="94" height="180" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="13.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="21.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="29.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="37.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="45.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<rect x="53.0" y="55.0" width="4" height="60" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(5 190)">
+<rect x="0" y="0" width="114" height="94" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="57.0" cy="69" r="7.25" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(124 190)">
+<rect x="0" y="0" width="114" height="94" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(243 190)">
+<rect x="0" y="0" width="114" height="50" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(362 190)">
+<rect x="0" y="0" width="64" height="64" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<circle cx="32.0" cy="32.0" r="5.0" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(5 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(74 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(143 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(212 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(281 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(350 289)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(5 304)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<g transform="translate(74 304)">
+<rect x="0" y="0" width="64" height="10" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+</g>
+<text x="65.0" y="95.0" font-size="5" text-anchor="middle" font-family="sans-serif">face</text>
+<text x="190.0" y="95.0" font-size="5" text-anchor="middle" font-family="sans-serif">back</text>
+<text x="302.0" y="95.0" font-size="5" text-anchor="middle" font-family="sans-serif">left side</text>
+<text x="401.0" y="95.0" font-size="5" text-anchor="middle" font-family="sans-serif">right side</text>
+<text x="62.0" y="237.0" font-size="5" text-anchor="middle" font-family="sans-serif">top</text>
+<text x="181.0" y="237.0" font-size="5" text-anchor="middle" font-family="sans-serif">bottom</text>
+<text x="300.0" y="215.0" font-size="5" text-anchor="middle" font-family="sans-serif">button shelf</text>
+<text x="394.0" y="222.0" font-size="5" text-anchor="middle" font-family="sans-serif">ring mount</text>
+<text x="37.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 1</text>
+<text x="106.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 2</text>
+<text x="175.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 3</text>
+<text x="244.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 4</text>
+<text x="313.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 5</text>
+<text x="382.0" y="294.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 6</text>
+<text x="37.0" y="309.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 7</text>
+<text x="106.0" y="309.0" font-size="5" text-anchor="middle" font-family="sans-serif">spacer 8</text>
+</svg>

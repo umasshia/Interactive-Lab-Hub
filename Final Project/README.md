@@ -1,6 +1,12 @@
 # Final Project
 
-Concept, CS 5424 Fall 2026.
+CS 5424, Fall 2026.
+
+**[Watch the test at the show](media/show-test.mp4)** (88 seconds, Dec 7)
+
+<img src="media/both-boxes.jpg" alt="Both boxes from the front, B with the blue button and A with the red one" width="640">
+
+Jump to: [what I built](#what-i-built), [how the design changed](#how-the-design-changed), [user tests](#user-tests), [how to rebuild it](#how-to-rebuild-it), [AI use](#ai-use). The plan from November comes first, as I wrote it then.
 
 ## Name
 
@@ -40,7 +46,9 @@ Two Pis (I have one), two USB mics and speakers (I have one set from Lab 3), two
 
 If audio between two boxes doesn't work by Dec 1, the far end becomes a phone web page. If presence sensing is unreliable, presence becomes a button. If the light ring is a problem, one LED at three brightness levels covers live, just missed and away, and the week lights get cut. For testing, a classmate can play clips by hand from a laptop.
 
-## Functional check-off
+## Functional check-off (Dec 1)
+
+This section is as I wrote it for the check-off. The finished boxes are further down.
 
 The one thing that has to work is the link between the two boxes: I hold the button on one box, talk, let go, and my voice plays on the other box. Everything else in Akvar sits on that. Presence is the same kind of message with a yes or no in it, and a held voice message is the same clip played later.
 
@@ -69,7 +77,7 @@ box A   clip from 'b': 2.0 s, playing
 
 Each box decides from its own button whether to play or hold, so a fake presence message on the shared broker cannot make a box talk into an empty room. A fake away message could only play on the box of the person who just sent a clip.
 
-Not built yet: the distance sensor in place of the double tap, the light ring and week lights, quiet hours, and the box bodies.
+Not built at that point: the distance sensor in place of the double tap, the light ring and week lights, quiet hours, and the box bodies.
 
 To run it, one line per box. `run.sh` picks the venv, reads the class broker password from my Lab 6 station file, and on the Pi stops the course's screen service, which otherwise holds the PiTFT. The service comes back on reboot. The Pis need `sparkfun-qwiic-button` and `adafruit-circuitpython-ssd1306` in the labs' venv at `~/venv`.
 
@@ -80,6 +88,186 @@ To run it, one line per box. `run.sh` picks the venv, reads the class broker pas
 ./run.sh --name a --button key --greeting          # record box A's away message: the first thing I say is saved
 ```
 
+## What I built
+
+Two cardboard boxes that run the same code. Box A has a red button, box B a blue one.
+
+<img src="media/ring-full.jpg" alt="Box B with the ring full" width="300"> <img src="media/ring-part.jpg" alt="Box B with the ring partly out" width="300">
+
+Left: the other person is there. Right: they just left and the lights are going out. I set the ring by hand for these photos; the [video](media/show-test.mp4) has it working.
+
+<img src="media/on-desk.jpg" alt="Box B on my desk" width="300">
+
+On my desk, where it lives.
+
+<img src="media/top-button.jpg" alt="A finger on the talk button on top of box B" width="300"> <img src="media/side-speaker.jpg" alt="The speaker slots on the side" width="300">
+
+When I walk up, the distance sensor sees me within a second and my box tells the other one I'm here. If the other person is at their box, my ring comes on one light at a time around the circle and stays full. I only see that while I'm at mine.
+
+I hold the button, talk and let go, and the clip plays on their box. If they walk away, after five seconds my ring's lights go out one by one over ten seconds, and then it's dark. If I send something while they're away, their box holds it, up to five clips, and mine plays their away message so I know it's waiting. When they come back, their box plays what it held.
+
+## How the design changed
+
+<img src="media/first-sketch.jpg" alt="Four views of the first box design: front, side cutaway, back and three quarter" width="560">
+
+The first design for the box, from Nov 30: the talk button in the middle of the ring, the week lights in a row under it, and the speaker on the floor. It is from my concept, and the drawing was made with an image generator from my directions. The real box came out taller, with the button on top and the speakers on the sides.
+
+The plan had a lot more in it than the boxes do. I cut the week lights, the crescent for her night and quiet hours for time, and I have not tested it with my sister yet. I also didn't set up my own broker, so it still runs on the class one.
+
+- **Body.** I wanted a white 3D print with the face thin enough for the light to come through. The printers were held up, and the lab didn't have enough plywood, so it's laser-cut cardboard, white side out.
+- **Button.** PiTFT buttons first, then a Qwiic button, which turned out too small. Now it's a 12 mm push button on top, because pressing a button that faces you is awkward. The first hole was 12 mm and the cap got stuck in it, so I recut it at 14.5 mm.
+- **Presence.** First a double tap, now a distance sensor. I decided "there" means at my desk, pushed back in the chair or beside it, so 2 m. 1.5 m cut off the chair pushed back. In class rooms 2 m picked up furniture, so at the show box A was at 120 cm and box B at 65.
+- **Screens.** Both boxes had one that said here or away. I took them off and the ring does that job.
+- **Ring.** It was going to fade over two minutes. For the show it goes out light by light over ten seconds, and the day of the show I made it come on in a circle too.
+
+### Building it
+
+**Dec 1.** Box B's first button was jumper wires I touched together.
+
+<img src="media/build/1-jumper-wires.jpg" alt="Jumper wires on the Pi header" width="240">
+
+**Dec 4.** I soldered both rings at the Makerlab and lit the first one through the driver. The wires came off on the way home, so test 1 had no rings.
+
+<img src="media/build/2-soldering.jpg" alt="Soldering the ring" width="240"> <img src="media/build/3-ring-wired.jpg" alt="The ring with its wires on" width="240"> <img src="media/build/4-first-chain.jpg" alt="Pi, button, sensor and light driver connected" width="240">
+
+**Dec 6.** New button, rings re-soldered, and the box. The laser only burned lines at first because it was out of focus.
+
+<img src="media/build/6-button.jpg" alt="The push button soldered to two wires" width="240"> <img src="media/build/5-pi-wiring.jpg" alt="Wires on the Pi header" width="240"> <img src="media/build/7-burned.jpg" alt="Burned outlines that did not cut through" width="240">
+
+<img src="media/build/8-laser.jpg" alt="The laser cutter" width="240"> <img src="media/build/9-cut-sheet.jpg" alt="The cut sheet" width="240">
+
+<img src="media/build/10-face-and-speaker.jpg" alt="The face with the ring and sensor taped on, and a speaker on a side wall" width="240"> <img src="media/build/11-inside.jpg" alt="Box A glued, before the back goes on" width="240">
+
+## User tests
+
+### Test 1, Dec 5: housemates, bare boards
+
+**Plan.** Two people in two rooms, one box each, talking to each other while I watch and film. I wanted to see if they understood the light and what happens when one of them walks away. There were three housemates in all. The boxes were bare boards with no rings and no screens, so the only sign of the other person was the glow on the button.
+
+**What happened.** They said hi and answered each other live. Then one walked off and the other sent "Hey, are you there?". The away message played, and when the first one came back the held message played.
+
+**What I saw.**
+
+- They didn't really get what the light was.
+- The light went out almost too slow.
+- Someone sent a message right after the other one left, and instead of being held it played to the empty room.
+- The away message was in my voice, and it didn't make sense to them.
+
+**What I changed.**
+
+| Problem | Change | Code |
+|---|---|---|
+| A message played to an empty room | A clip plays only if the sensor saw someone in the last 2 seconds. Otherwise it waits | `2dfe776` |
+| The light was slow to go out | Away after 5 seconds, was 10 | `2dfe776` |
+| The light wasn't clear | A ring that goes out light by light when they leave, and fills in a circle when they arrive | `4b16780`, `c9789df` |
+| The away message | Left it. I wasn't sure a new recording would be better | |
+
+### Test 2, Dec 7: the show, finished boxes
+
+**Plan.** The same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
+
+**[The video](media/show-test.mp4)**
+
+| Time | What to look for |
+|---|---|
+| 0:02 | I walk up to box A and its ring fills around the circle |
+| 0:05 to 1:00 | We talk back and forth between the boxes |
+| 0:40 | I hold the button and talk |
+| 1:01 | I leave box A and walk over to box B |
+| 1:07 | Box B's ring goes out one light at a time, because I left |
+| 1:22 | I'm back at box A and box B's ring is on again |
+
+**What I saw.**
+
+- It was kind of intuitive, but I needed to explain it to most people.
+- Some people didn't hold the button. They pressed it and talked.
+- The room was loud, especially on box B's side, so what box B recorded was hard to hear.
+- When both buttons were held at the same time, some crazy sounds went through, really jarring and loud.
+
+The changes from test 1 held up: in the video the ring going out and coming back is how the classmate can tell that I left and came back. The four things above are not fixed. A press shorter than 0.4 seconds sends nothing and the box gives no sign of it, so the people who pressed and talked lost their message. I haven't found out what makes the sound when both buttons are held.
+
+## How to rebuild it
+
+### Parts, for each box
+
+| Part | What it does |
+|---|---|
+| Raspberry Pi 5, 8 GB, 27 W supply, microSD card with the course image | runs `node.py` |
+| VL53L1X distance sensor (Adafruit 3967) | decides if someone is there |
+| NeoPixel Ring, 16 RGBW, warm white (Adafruit 2854) | shows the other person |
+| NeoDriver (Adafruit 5766) | drives the ring over I2C |
+| USB-A plug with screw terminals (Adafruit 3628) | 5 V for the ring from a Pi USB port |
+| Waveshare USB sound stick with two 8 ohm speakers | mic and speakers |
+| 12 mm push button with a round cap | hold to talk |
+| Qwiic cable with female sockets, one Qwiic cable | wiring |
+| 3 mm corrugated cardboard, white on one side, about 46 x 32 cm | the body |
+
+### Wiring
+
+| From | To |
+|---|---|
+| Pi pin 1 (3.3 V) | Qwiic red |
+| Pi pin 3 (SDA) | Qwiic blue |
+| Pi pin 5 (SCL) | Qwiic yellow |
+| Pi pin 9 (ground) | Qwiic black |
+| Qwiic cable | distance sensor, then a second cable to the NeoDriver |
+| Pi pins 14 (ground) and 16 (GPIO 23) | the two sides of the button |
+| USB plug + and − | NeoDriver 5V in and GND in |
+| NeoDriver GND out, data, 5V out | ring Ground, Data Input, Power 5V DC |
+| USB sound stick | any Pi USB port |
+
+`i2cdetect -y 1` should show `29` (sensor) and `60` (NeoDriver). Tin the ring's wires and glue them down. My first ones came off.
+
+### Body
+
+[`laser/make_box.py`](laser/make_box.py) makes the cut file. It has the sizes at the top if a part or the cardboard is different. Cut [`akvar-box-cut.svg`](laser/akvar-box-cut.svg) once per box, white side up. At the Makerlab that was the Trotec with the preset "Maker LAB Cardboard 3mm", after focusing at the machine. [`akvar-face-top-cut.svg`](laser/akvar-face-top-cut.svg) is only the face and the top, for a recut.
+
+![The panels with their names](laser/akvar-box-labelled.svg)
+
+1. Glue the face, sides, top and bottom together, white side out.
+2. Glue the ring behind the round window with paper between them.
+3. Put the sensor behind the small hole and tape it down well. If it moves, it reads the inside of the box.
+4. Put the button through the top and a speaker behind the slots on each side.
+5. Put the Pi on the back panel, run the power cable out the notch, and tape the back on like a door.
+
+Box B with the back open. The Pi is on the back panel, with the USB plug that powers the ring. The speakers are on the side walls, and the ring and the sensor are behind the face.
+
+<img src="media/back-open.jpg" alt="Box B with the back open, Pi on the back panel" width="420">
+
+The inside of the face: the ring's mount is taped over the window, with the sensor under it. On the right, the back closed.
+
+<img src="media/inside-face.jpg" alt="Inside the face, ring mount and sensor taped in place" width="300"> <img src="media/back-closed.jpg" alt="The closed back, with the cable notch and air slots" width="300">
+
+### Software
+
+```
+git clone -b Fall2026 https://github.com/umasshia/Interactive-Lab-Hub.git
+cd Interactive-Lab-Hub
+source ~/venv/bin/activate      # the labs' venv
+pip install paho-mqtt adafruit-blinka adafruit-circuitpython-vl53l1x adafruit-circuitpython-seesaw
+cd "Final Project/akvar"
+python parts_test.py ring       # the ring lights up
+python parts_test.py sensor     # prints the distance, Ctrl-C stops
+```
+
+Run the sensor test with nobody in front. `--near-cm` has to be lower than what it reads. Then one line per box:
+
+```
+./run.sh --name a --button pi --sensor --ring --near-cm 120     # box A
+./run.sh --name b --button pi --sensor --ring --near-cm 120     # box B
+```
+
+Add `--greeting` once to record an away message: the first thing you say is saved. Both boxes need to reach the class broker. If one can't find it by name, add `--broker` with its address.
+
+### Files
+
+- [`akvar/node.py`](akvar/node.py): the whole program, same on both boxes
+- [`akvar/run.sh`](akvar/run.sh): starts it
+- [`akvar/parts_test.py`](akvar/parts_test.py): checks the ring and the sensor
+- [`laser/`](laser/): the box
+
 ## AI use
 
-The idea is mine, and so are the double tap, the away message and putting here or away on the screens. Claude helped look up what exists, helped pick the parts, and suggested the dim glow on the button. Claude wrote `akvar/node.py` from my plan and drafted this check-off section from what I ran; I ran the tests myself.
+The idea and the design are mine: the both-there rule, the double tap, the away message, what counts as there, the button on top, taking the screens off, and the ring going out and filling in a circle. I built the boxes, soldered, ran the tests, and what I saw in them is in my words.
+
+Claude helped me research what exists and find the parts. It wrote the code in `akvar/` and `laser/make_box.py` from my decisions, helped me lay out the parts inside the box, got the times out of the test videos, and helped me write this README from my notes. The drawing of the first design was made with an image generator from my directions.
