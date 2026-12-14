@@ -2,7 +2,7 @@
 
 CS 5424, Fall 2026.
 
-**[Watch the test at the show](media/show-test.mp4)** (88 seconds, Dec 7)
+**[Watch the test at the show](#test-2-dec-7-the-show-finished-boxes)** (88 seconds, Dec 7)
 
 <img src="media/both-boxes.jpg" alt="Both boxes from the front, B with the blue button and A with the red one" width="640">
 
@@ -56,7 +56,7 @@ It works between two Raspberry Pis as of Dec 1, in both directions.
 
 https://github.com/user-attachments/assets/3929424a-1f1f-4074-afae-8877c003c6c3
 
-The same video as a file, full size: [media/checkoff-two-pis.mp4](media/checkoff-two-pis.mp4)
+The video above has subtitles. The original file, full size and without them: [media/checkoff-two-pis.mp4](media/checkoff-two-pis.mp4)
 
 Box A is my Pi 5 with the PiTFT, a USB mic and a USB speaker. Box B is a second Pi 5 with a USB mic, speakers on a USB audio adapter, and a small OLED. Each box has a Qwiic button. Holding it records, and the button lights up while it does. Letting go sends the clip to the class MQTT broker on `IDD/akvar/a/clip` or `IDD/akvar/b/clip`, and the other box plays it. On Nov 30 I first ran this between the Pi and my laptop. At the check-off on Dec 1 the laptop did not read as a device, so I bought a second Pi and set it up from a copy of the first one's card.
 
@@ -94,7 +94,7 @@ Two cardboard boxes that run the same code. Box A has a red button, box B a blue
 
 <img src="media/ring-full.jpg" alt="Box B with the ring full" width="300"> <img src="media/ring-part.jpg" alt="Box B with the ring partly out" width="300">
 
-Left: the other person is there. Right: they just left and the lights are going out. I set the ring by hand for these photos; the [video](media/show-test.mp4) has it working.
+Left: the other person is there. Right: they just left and the lights are going out. I set the ring by hand for these photos; the [video](#test-2-dec-7-the-show-finished-boxes) has it working.
 
 <img src="media/on-desk.jpg" alt="Box B on my desk" width="300">
 
@@ -168,7 +168,7 @@ What I changed after it:
 
 The plan was the same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
 
-[The video](media/show-test.mp4), 88 seconds:
+The video, 88 seconds, with subtitles. The original file, full size and without them: [media/show-test.mp4](media/show-test.mp4)
 
 https://github.com/user-attachments/assets/a77ff649-c3f0-4240-a143-6b84645d74b7
 
@@ -274,4 +274,4 @@ Add `--greeting` once to record an away message: the first thing you say is save
 
 The idea and the design are mine: the both-there rule, the double tap, the away message, what counts as there, the button on top, taking the screens off, and the ring going out and filling in a circle. I built the boxes, soldered, ran the tests, and what I saw in them is in my words.
 
-Claude helped me research what exists and find the parts. It wrote the code in `akvar/` and `laser/make_box.py` from my decisions, helped me lay out the parts inside the box, got the times out of the test videos, and helped me write this README from my notes. The drawing of the first design was made with an image generator from my directions.
+Claude helped me research what exists and find the parts. It wrote the code in `akvar/` and `laser/make_box.py` from my decisions, helped me lay out the parts inside the box, got the times out of the test videos, and helped me write this README from my notes. The subtitles are a Whisper transcript that I corrected, and Claude burned them in. The drawing of the first design was made with an image generator from my directions.
