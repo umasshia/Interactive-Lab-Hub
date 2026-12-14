@@ -54,7 +54,7 @@ The one thing that has to work is the link between the two boxes: I hold the but
 
 It works between two Raspberry Pis as of Dec 1, in both directions.
 
-https://github.com/user-attachments/assets/df6b3791-30fa-4462-90a2-72947a84e49d
+https://github.com/user-attachments/assets/3929424a-1f1f-4074-afae-8877c003c6c3
 
 The same video as a file, full size: [media/checkoff-two-pis.mp4](media/checkoff-two-pis.mp4)
 
@@ -169,6 +169,8 @@ What I changed after it:
 The plan was the same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
 
 [The video](media/show-test.mp4), 88 seconds:
+
+https://github.com/user-attachments/assets/a77ff649-c3f0-4240-a143-6b84645d74b7
 
 | Time | What to look for |
 |---|---|
