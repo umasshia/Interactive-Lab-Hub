@@ -163,14 +163,14 @@ What I changed after it:
 
 | Problem | Change | Code |
 |---|---|---|
-| A message played to an empty room | A clip plays only if the sensor saw someone in the last 2 seconds. Otherwise it waits | `2dfe776` |
-| The light was slow to go out | Away after 5 seconds, was 10 | `2dfe776` |
-| The light wasn't clear | A ring that goes out light by light when they leave, and fills in a circle when they arrive | `4b16780`, `c9789df` |
+| A message played to an empty room | A clip plays only if the sensor saw someone in the last 2 seconds. Otherwise it waits | [`2dfe776`](https://github.com/umasshia/Interactive-Lab-Hub/commit/2dfe776e8a239c4dddc987632ac7ba6a64f89991) |
+| The light was slow to go out | Away after 5 seconds, was 10 | [`2dfe776`](https://github.com/umasshia/Interactive-Lab-Hub/commit/2dfe776e8a239c4dddc987632ac7ba6a64f89991) |
+| The light wasn't clear | A ring that goes out light by light when they leave, and fills in a circle when they arrive | [`4b16780`](https://github.com/umasshia/Interactive-Lab-Hub/commit/4b167803a1fbe8e69ecbeb1006b64196b8b769cb), [`c9789df`](https://github.com/umasshia/Interactive-Lab-Hub/commit/c9789df82e3928f9e6faaa35a45fee516dd94704) |
 | The away message | Left it. I wasn't sure a new recording would be better | |
 
 ### Test 2, Dec 7: the show, finished boxes
 
-The plan was the same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
+The plan was the same thing with those changes in, with people from the class. The show was like a poster session, everyone showing their devices at once. About 7 people tried it. The boxes were across the room from each other, and I filmed one live test with a classmate, who was fine with being in the video.
 
 The video, 88 seconds, with subtitles. The original file, full size and without them: [media/show-test.mp4](media/show-test.mp4)
 
