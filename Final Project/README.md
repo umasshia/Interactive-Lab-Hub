@@ -130,19 +130,19 @@ Both boxes had a screen that said here or away. I took them off and the ring doe
 
 On Dec 1 box B's first button was jumper wires I touched together.
 
-<img src="media/build/1-jumper-wires.jpg" alt="Jumper wires on the Pi header" width="240">
+<img src="media/build/1-jumper-wires.jpg" alt="Jumper wires on the Pi header" height="220">
 
 On Dec 4 I soldered both rings at the Makerlab and lit the first one through the driver. The wires came off on the way home, so test 1 had no rings.
 
-<img src="media/build/2-soldering.jpg" alt="Soldering the ring" width="240"> <img src="media/build/3-ring-wired.jpg" alt="The ring with its wires on" width="240"> <img src="media/build/4-first-chain.jpg" alt="Pi, button, sensor and light driver connected" width="240">
+<img src="media/build/2-soldering.jpg" alt="Soldering the ring" height="220"> <img src="media/build/3-ring-wired.jpg" alt="The ring with its wires on" height="220"> <img src="media/build/4-first-chain.jpg" alt="Pi, button, sensor and light driver connected" height="220">
 
 Dec 6 was the new button, the rings re-soldered, and the box. The laser only burned lines at first because it was out of focus.
 
-<img src="media/build/6-button.jpg" alt="The push button soldered to two wires" width="240"> <img src="media/build/5-pi-wiring.jpg" alt="Wires on the Pi header" width="240"> <img src="media/build/7-burned.jpg" alt="Burned outlines that did not cut through" width="240">
+<img src="media/build/6-button.jpg" alt="The push button soldered to two wires" height="220"> <img src="media/build/5-pi-wiring.jpg" alt="Wires on the Pi header" height="220"> <img src="media/build/7-burned.jpg" alt="Burned outlines that did not cut through" height="220">
 
-<img src="media/build/8-laser.jpg" alt="The laser cutter" width="240"> <img src="media/build/9-cut-sheet.jpg" alt="The cut sheet" width="240">
+<img src="media/build/8-laser.jpg" alt="The laser cutter" height="220"> <img src="media/build/9-cut-sheet.jpg" alt="The cut sheet" height="220">
 
-<img src="media/build/10-face-and-speaker.jpg" alt="The face with the ring and sensor taped on, and a speaker on a side wall" width="240"> <img src="media/build/11-inside.jpg" alt="Box A glued, before the back goes on" width="240">
+<img src="media/build/10-face-and-speaker.jpg" alt="The face with the ring and sensor taped on, and a speaker on a side wall" height="220"> <img src="media/build/11-inside.jpg" alt="Box A glued, before the back goes on" height="220">
 
 ## User tests
 
