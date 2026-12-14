@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320mm" height="200mm" viewBox="0 0 320 200">
+<rect x="0" y="0" width="320" height="200" fill="none" stroke="#FF0000" stroke-width="0.01"/>
+<line x1="20" y1="0" x2="20" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="40" y1="0" x2="40" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="60" y1="0" x2="60" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="80" y1="0" x2="80" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="100" y1="0" x2="100" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="120" y1="0" x2="120" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="140" y1="0" x2="140" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="160" y1="0" x2="160" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="180" y1="0" x2="180" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="200" y1="0" x2="200" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="220" y1="0" x2="220" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="240" y1="0" x2="240" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="260" y1="0" x2="260" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="280" y1="0" x2="280" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+<line x1="300" y1="0" x2="300" y2="200" fill="none" stroke="#0000FF" stroke-width="0.01"/>
+</svg>

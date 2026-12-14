@@ -81,6 +81,8 @@ Sketch 1, the Pace Gate cloche. I picked the cloche because I eat too fast. I ke
 
 I laser cut the parts from 3 mm cardboard at the MakerLAB: a 30 x 30 cm base, a 32 x 20 cm sheet that bends into the lid, two half-circle ends, block layers and a sensor tab. The lid is a half-cylinder that sits over the bowl.
 
+Cut files are in [`laser/`](laser/). I cut [`sheet4-base-and-lid.svg`](laser/sheet4-base-and-lid.svg), the base and the lid sheet on one piece, and [`sheet3-sides-blocks.svg`](laser/sheet3-sides-blocks.svg). Sheets 1 and 2 are the same base and lid as separate files. [`make_svgs.py`](laser/make_svgs.py) makes sheets 1 to 3 from the bowl's diameter. Red lines are cuts and blue lines are scores.
+
 ![Lid assembled](media/build-lid.jpeg)
 ![Base with blocks and sensor tab](media/build-base.jpeg)
 
