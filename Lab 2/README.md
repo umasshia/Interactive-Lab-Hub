@@ -279,9 +279,9 @@ One small addition on top of the barebones clock: a row of 12 candles, drawn as 
 
 ## Make a short video of your modified barebones PiClock
 
-https://github.com/user-attachments/assets/9c5168b4-784c-475d-bb27-4446f6f01775
-
 \*\*\***Take a video of your barely modified PiClock.**\*\*\*
+
+https://github.com/user-attachments/assets/9c5168b4-784c-475d-bb27-4446f6f01775
 
 After you edit and work on the scripts for Lab 2, the files should be upload back to your own GitHub repo! You can push to your personal github repo by adding the files here, commiting and pushing.
 

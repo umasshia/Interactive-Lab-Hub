@@ -142,6 +142,8 @@ Panels generated with ChatGPT from a photo of my room.
 
 ## Prep for Part 2
 
+### Feedback from a housemate
+
 **Put the feedback for your ideas here.**
 
 Feedback on the storyboard from a housemate, after looking at the three panels:

@@ -125,7 +125,7 @@ flowchart LR
 
 ### Video
 
-[Pace Gate demo (Wizard of Oz)]
+Pace Gate demo (Wizard of Oz):
 
 
 https://github.com/user-attachments/assets/d661d3cf-f1a2-46fd-ba57-ee36262cceca
