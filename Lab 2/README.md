@@ -205,7 +205,7 @@ We strongly discourage literal digital or analog clock display: Be creative.
 
 ** Insert ideas, sketches, [Verplank diagrams](https://ccrma.stanford.edu/courses/250a-fall-2004/IDSketchbok.pdf)), storyboards for your ideas **
 
-This section was worked on with my lab partner, Shuning Liu, whose own Lab Hub is [here](https://github.com/SinaL0123/Interactive-Lab-Hub/tree/Fall2026/Lab%202). I used AI to help organize my ideas, for research, and to help produce the sketches below.
+This section was worked on with my lab partner, Shuning Liu, whose own Lab Hub is [here](https://github.com/SinaL0123/Interactive-Lab-Hub/tree/Fall2026/Lab%202). The ideas are mine. I used AI to organize my notes on them, for research, and to produce the sketches below.
 
 ### Who Can I Call Clock
 

@@ -183,4 +183,4 @@ Movement needs to be balanced. I had to do the whole chopstick hinge because the
 
 ## AI use
 
-The concepts, the arrangements in the sketches, the pick and its reason, and my test observations are mine. The sketches were rendered with AI from my arrangements. I used Claude to organize my concept notes, write `pace_gate.py`, make the laser-cut files, guide the build step by step, transcribe my demo narration, and draft this write-up from my notes, which I reviewed.
+The concepts, the arrangements in the sketches, the pick and its reason, and my test observations are mine. The sketches were rendered with AI from my arrangements. I used Claude to organize my concept notes, write `pace_gate.py`, make the laser-cut files, guide the build step by step, transcribe my demo narration, and draft this write-up from my notes, which I reviewed. The reflection and my answers to the questions to consider are my own writing.
