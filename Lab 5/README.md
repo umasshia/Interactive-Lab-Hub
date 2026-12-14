@@ -22,11 +22,15 @@ YOLO26n exported to NCNN in 22.8 s (9.4 MB). `yolo predict` on `bus.jpg` found 4
 
 ![snap.jpg](media/snap.jpg)
 
+\*\*\***Include a screenshot of `ollama list` showing your models.**\*\*\*
+
 Ollama installed (CPU only on the Pi), `qwen3.5:0.8b` (1.3 GB) and `qwen3:0.6b` (522 MB) pulled.
 
 ![ollama list](media/part-a-ollama-list.png)
 
 ## B. Recognize people in real time with YOLO
+
+\*\*\***Include a short video or screenshots of your experiments with the person detection. Write down three situations where it did not see you, or saw a person who was not there, and what you think the cause was.**\*\*\*
 
 `yolo_person.py` over VNC, with my own HQ webcam because it has a longer cord, repositioned so my whole body fits.
 
@@ -46,6 +50,8 @@ Three situations where it did not see me, or saw a person who was not there:
 
 ## C. Hands and pose with MediaPipe
 
+\*\*\***Include a screenshot or short video of the hand pose demo, and write how you might use face, hand or body pose tracking in your observant system.**\*\*\*
+
 `hand_pose.py` over VNC, 21 landmarks, about 13 FPS. The pinch control worked right away: thumb to index distance sets the volume.
 
 ![pinch 53 %](media/part-c-pinch-53.png)
@@ -60,6 +66,8 @@ How I would use hand or body pose in an observant system: a tool that recognizes
 ## D. Qwen on the Pi
 
 `ollama run qwen3.5:0.8b` with `/set nothink`, the Roosevelt Island question in three sentences: 0 of 5 claims true (it invented a 1743 British designation, said the island was discovered uninhabited, had the federal government take it over in the 1860s, named it after Theodore instead of Franklin, and called it a tourist attraction). `ask_qwen.py` with the same question took 14.4 s and was wrong again (built during the Revolutionary War for British forces in the French and Indian War). On `qwen3:0.6b` it took 13.7 s, put the island in the Pacific off California, and wrote five sentences despite the three-sentence system prompt. `ask_qwen.py --image snap.jpg "What is in this photo?"` took 33.7 s and described a man with dark tousled hair and a beard looking at the camera in a brown t-shirt, several framed pictures on a white wall. That one is true.
+
+\*\*\***Ask Qwen three questions to answer. Paste the questions, the answers and how long each took. Try one of them with `qwen3:0.6b` and compare.**\*\*\*
 
 My three questions, all on `qwen3.5:0.8b`:
 
@@ -108,6 +116,8 @@ One thing the log never says is `far`. My room is small, so my box was always ta
 
 ## F. Storyboard
 
+\*\*\***Insert ideas, sketches, Verplank diagrams and storyboards for your night-time interaction here.**\*\*\*
+
 Things I wanted to know when I wake up: how late I went to sleep, how restless I was, whether I got up during the night, and how long it actually took me to get out of bed after my alarm. I went with the last one.
 
 My alarm is always at 7:30. The webcam sits on top of my PC box facing my bedroom door, with the bed out of the frame. If I walk past that frame, I'm definitely up.
@@ -132,6 +142,8 @@ Panels generated with ChatGPT from a photo of my room.
 
 ## Prep for Part 2
 
+**Put the feedback for your ideas here.**
+
 Feedback on the storyboard from a housemate, after looking at the three panels:
 
 1. "Isn't this really timing when you leave your room, not when you get out of bed? You could be up and getting dressed for twenty minutes before you walk out."
@@ -145,6 +157,8 @@ The Pi spends the night in my room, on top of the PC box, facing the door, bed o
 
 ### Revised storyboard
 
+\*\*\***Post your revised storyboard here.**\*\*\*
+
 What I changed after the feedback and after Part E:
 
 1. Leaving my room vs getting out of bed: keep, but reword. The camera can only tell me when I'm at the door, and in my room everything reads close anyway, so it can't tell getting out of bed from standing at my desk. The question is now how long after my alarm did I leave my room, which is what it actually measures and still what I want to know.
@@ -156,6 +170,8 @@ What I changed after the feedback and after Part E:
 
 ## G. The interaction before
 
+\*\*\***Describe the interaction before.**\*\*\*
+
 After 10 pm, I turn the lights off. That's the whole hand-off, nothing to press or say. The Pi notices the frame going dark with an average-brightness check and answers with a short beep through the speaker, which tells me it has taken the night. Under 30 seconds, and it is something I do anyway.
 
 For the first real night the beep was not built yet, so I acted the hand-off out on video with the night shift already running:
@@ -165,6 +181,8 @@ For the first real night the beep was not built yet, so I acted the hand-off out
 The night log caught me at right/close three times between 23:30 and 23:32 while I was setting up and filming the first take, five seconds each time. It did not catch the second take at all, even though I stood at the switch for 20 seconds with the lights on. The switch is on the same wall as the camera, almost beside it, so it is either outside the camera's cone or too close to make a person box. The camera watches the door well and the hand-off spot badly, which is one more reason the hand-off trigger is the brightness drop and not a person box.
 
 ## H. The overnight run
+
+\*\*\***Screenshots or videos of the running system.**\*\*\*
 
 Fake night first: `overnight.py` for a few minutes while I walked in and out of the door frame, then `morning.py`:
 
@@ -220,6 +238,8 @@ The speaker said it out loud.
 For the video I started it by hand after walking back in, since the night shift was already stopped. `--watch` is the mode that runs next to `overnight.py` and answers on its own when I walk back in; it is written but I haven't run it live yet.
 
 ## Final documentation
+
+\*\*\***Include a short video of the whole system**\*\*\*
 
 [Video: the whole system, the hand-off at night and the answer in the morning (72 s)](media/whole-system.mp4)
 
