@@ -6,7 +6,7 @@ CS 5424, Fall 2026.
 
 <img src="media/both-boxes.jpg" alt="Both boxes from the front, B with the blue button and A with the red one" width="640">
 
-Jump to: [what I built](#what-i-built), [how the design changed](#how-the-design-changed), [user tests](#user-tests), [how to rebuild it](#how-to-rebuild-it), [AI use](#ai-use). The plan from November comes first, as I wrote it then.
+Jump to: [what I built](#what-i-built), [how the design changed](#how-the-design-changed), [user tests](#user-tests), [how to rebuild it](#how-to-rebuild-it), [reflection](#reflection), [AI use](#ai-use). The plan from November comes first, as I wrote it then.
 
 ## Name
 
@@ -274,8 +274,20 @@ Add `--greeting` once to record an away message: the first thing you say is save
 - [`akvar/parts_test.py`](akvar/parts_test.py): checks the ring and the sensor
 - [`laser/`](laser/): the box
 
+## Reflection
+
+The biggest challenge was sourcing the right parts for everything. Each time I acquired a component, I would discover it was incompatible for one reason or another, either with the other Pi attachments or with the box itself. The mic, driver, and speakers in particular did not fit together properly.
+
+If I were to do this again, I would start earlier, although other class finals and projects did take up a significant amount of my time. I would map everything out in detail beforehand, confirm the dimensions of every part, and put together an accurate diagram before purchasing anything. I would also practice soldering ahead of time, since it took me a few failed attempts before I got the hang of it.
+
+I had planned to include several additional features, such as the week lights and a 3D-printed enclosure. I did not account for how backed up the lab would become toward the end of the semester, which made those additions unrealistic.
+
+I assumed it would be obvious to users that the button needed to be held down while speaking. It was not. People would tap it and only very short bursts of messages would come out. Some users also pressed the button harder than expected, which caused the tape to come loose on one of the units.
+
+The skills I developed through this project were soldering, laser printing, and wiring.
+
 ## AI use
 
-The idea and the design are mine: the both-there rule, the double tap, the away message, what counts as there, the button on top, taking the screens off, and the ring going out and filling in a circle. I built the boxes, soldered, ran the tests, and what I saw in them is in my words.
+The idea and the design are mine: the both-there rule, the double tap, the away message, what counts as there, the button on top, taking the screens off, and the ring going out and filling in a circle. I built the boxes, soldered, ran the tests, and what I saw in them is in my words. The reflection is my own writing.
 
 Claude helped me research what exists and find the parts. It wrote the code in `akvar/` and `laser/make_box.py` from my decisions, helped me lay out the parts inside the box, got the times out of the test videos, and helped me write this README from my notes. The subtitles are a Whisper transcript that I corrected, and Claude burned them in. The drawing of the first design was made with an image generator from my directions.
