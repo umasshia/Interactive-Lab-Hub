@@ -95,6 +95,8 @@ https://github.com/user-attachments/assets/475a56d0-ebfa-43fa-aba7-ae19f038d57f
 
 ## Part E. (optional) Costume the Device
 
+We skipped this optional part.
+
 ## Part F. Record
 
 https://github.com/user-attachments/assets/bbcf7629-c265-4380-bcd7-726544ff1939
