@@ -108,11 +108,15 @@ I hold the button, talk and let go, and the clip plays on their box. If they wal
 
 ## How the design changed
 
+The idea as I first submitted it is the [concept from Nov 10](https://github.com/umasshia/Interactive-Lab-Hub/blob/46d7712d7c6d7f8244fa69e943e3c7f0a0b26f09/Final%20Project/README.md). The [plan from Nov 11](https://github.com/umasshia/Interactive-Lab-Hub/blob/414bb4181d08a957a68ac9c8d8e0b207b0c33fee/Final%20Project/README.md) is the one at the top of this page.
+
 <img src="media/first-sketch.jpg" alt="Four views of the first box design: front, side cutaway, back and three quarter" width="560">
 
 The first design for the box, from Nov 30: the talk button in the middle of the ring, the week lights in a row under it, and the speaker on the floor. It is from my concept, and the drawing was made with an image generator from my directions. The real box came out taller, with the button on top and the speakers on the sides.
 
-The plan had a lot more in it than the boxes do. I cut the week lights, the crescent for her night and quiet hours for time, and I have not tested it with my sister yet. I also didn't set up my own broker, so it still runs on the class one.
+I originally wanted it to be smaller and square, but I quickly realized most speakers wouldn't fit. Then when the speakers I ordered arrived (the listing didn't give measurements), I found out I'd need to make the box even bigger.
+
+The plan had a lot more in it than the boxes do. I cut the week lights and quiet hours for time, and dropped the day/night mode once it got too complicated. I have not tested it with my sister yet. I also didn't set up my own broker, so it still runs on the class one.
 
 I wanted the body to be a white 3D print with the face thin enough for the light to come through. The printers were held up and the lab didn't have enough plywood, so it's laser-cut cardboard, white side out.
 
